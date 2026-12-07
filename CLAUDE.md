@@ -1,0 +1,113 @@
+# Class Wings Travel — Project Context
+
+This file is the standing context for every coding session on this project. Read it fully before writing code. The step-by-step build order lives in `IMPLEMENTATION_PLAN.md`.
+
+## What we are building
+
+A system for **Class Wings Travel (كلاس وينجز للسياحة)**, an Egyptian Umrah travel agency (about one trip per month, 1–2 supervisors per trip, 3–4 sales staff, 2 accountants, 1 owner).
+
+1. **Admin dashboard (Flutter Web)** — owner, accountants and sales manage trips, supervisors, pilgrims, bookings, documents, payments, costs/profit, guide content and offers.
+2. **Mobile app (Flutter, iOS + Android)** with three modes:
+   - **Guest** (no login): browse all trips, offers, prices per room type, the pilgrim guide, "Ask on WhatsApp" button, login button.
+   - **Pilgrim** (phone + access code): everything about their own booking and trip.
+   - **Supervisor** (phone + access code): gatherings & attendance, trip milestones, album, broadcast notifications.
+3. **Family page (static web on Firebase Hosting)** — relatives open a link and see trip milestones only.
+4. **Backend: Firebase only** — Auth, Firestore, Storage, Cloud Functions (TypeScript), FCM, Remote Config, Hosting.
+
+Single company only (no multi-tenancy now). Hajj comes later: every trip has `type: 'umrah' | 'hajj'` from day one.
+
+## Out of scope (do not build)
+
+Booking or payment inside the app · installments · Nusuk integration · reviews · Excel export · Haram gates map · prayer times / qibla · live location tracking · video/audio in the guide · family grouping on the attendance screen · multi-tenant.
+
+## Firebase project
+
+- Project ID: `class-wings-travel`
+- Project number: `344269273438`
+- Plan: **Blaze** (required for Cloud Functions and Cloud Storage). Set a budget alert in Google Cloud Billing.
+- Use the **Firebase Emulator Suite** for all local development and tests.
+
+## Repository layout
+
+```
+/apps
+  /mobile            # Flutter app: guest + pilgrim + supervisor
+  /dashboard         # Flutter Web admin dashboard
+/packages
+  /core              # shared Dart: models (freezed), enums, repositories, Firebase services, theme tokens
+/functions           # Cloud Functions, TypeScript, Node LTS
+/family_page         # static HTML/JS page, served by Firebase Hosting
+firebase.json
+firestore.rules
+firestore.indexes.json
+storage.rules
+remoteconfig.template.json
+```
+
+## Tech choices
+
+- Flutter stable, Dart 3, null safety.
+- State: `flutter_riverpod` (with code generation). Routing: `go_router`.
+- Models: `freezed` + `json_serializable` in `packages/core`; one source of truth for both apps.
+- Architecture: feature-first folders; each feature has `data/` (repositories), `domain/` (models/use cases if needed), `presentation/` (screens, widgets, providers). Keep it pragmatic — no empty layers.
+- Firebase packages: `firebase_core`, `firebase_auth`, `cloud_firestore`, `firebase_storage`, `cloud_functions`, `firebase_messaging`, `firebase_remote_config`.
+- Other: `package_info_plus` (force update), `url_launcher` (calls, WhatsApp, maps, stores), `share_plus`, `cached_network_image`, a PDF viewer (e.g. `pdfx`), `image_picker` / `file_picker`.
+- Functions: TypeScript, `firebase-functions` v2 API, `firebase-admin`. Region: pick one and use it everywhere (default `europe-west1` unless told otherwise).
+
+## UI rules (mobile and dashboard)
+
+- **iOS style first**: `CupertinoApp`, Cupertino widgets everywhere, same look on Android. Use Material widgets only where Cupertino has no equivalent (e.g. data tables on the dashboard).
+- **Arabic only, RTL**: `locale: Locale('ar')`, Global Cupertino/Material/Widgets localization delegates. All UI strings in Arabic, kept in one strings file (no hard-coded strings scattered in widgets).
+- **Font: Cairo**, bundled as an asset (must work offline). Body text ≥ 17pt in the mobile app; tap targets ≥ 48pt.
+- **Elderly-friendly**: large text, clear buttons, icons + words, never color alone for status.
+- **Light mode only** in v1.
+- Mobile pilgrim tabs (`CupertinoTabBar`): الرئيسية · رحلتي · أوراقي · دليلك · حسابي.
+- Mobile supervisor tabs: التجمعات · الفوج · الرحلة · حسابي.
+
+### Color tokens (from the Class Wings logo)
+
+| Token | Hex | Use |
+|---|---|---|
+| primary | #4B1C71 | buttons, tab bar active, titles |
+| primaryDark | #2E1A4F | headers, splash, certificate background |
+| gold | #B8874A | icons, countdown, certificate accents, borders (not small text) |
+| goldText | #8A6230 | gold-colored small text on light backgrounds |
+| background | #FAF8F5 | screen background |
+| surface | #FFFFFF | cards |
+| textPrimary | #1F1A24 | main text |
+| textSecondary | #5C5566 | secondary text |
+| success | #1E7B4F | accepted / present / approved |
+| warning | #B26A00 | pending review / excused |
+| danger | #B3261E | missing / rejected / absent / emergency |
+
+The emergency button is the only red element on its screen.
+
+## Roles and access
+
+| Role | Auth | Can |
+|---|---|---|
+| owner | email/password (dashboard) | everything, manage staff |
+| accountant | email/password (dashboard) | approve/reject payments, edit trip costs, see profit |
+| sales | email/password (dashboard) | create trips, add pilgrims/bookings, upload documents, record payments, manage guide & offers. **Never** sees costs or profit |
+| supervisor | phone + access code (mobile) | read pilgrims of assigned trips, gatherings/attendance, milestones, album, broadcast |
+| pilgrim | phone + access code (mobile) | read own booking, its pilgrims, own trip; upload own documents |
+
+Roles live in **Firebase Auth custom claims** (`role`, plus `bookingId`/`tripId` for pilgrims, `supervisorId` for supervisors). Security rules enforce everything; the UI hiding things is not security.
+
+## Non-negotiable rules
+
+- **Finance is isolated**: costs and profit live only in `tripFinance/{tripId}`, readable by owner/accountant only. Never put cost fields on `trips`, `bookings` or anything a pilgrim or sales user can read.
+- **Money**: all amounts are Egyptian Pounds (EGP), stored as integers (whole pounds). No floating point for money.
+- **Booking totals** (`paid`, `remaining`) are computed by a Cloud Function from **approved** payments only — never written by clients.
+- **Access codes**: random, ≥ 6 chars (no ambiguous chars like 0/O/1/l), stored hashed, bound to a phone number, rate-limited (e.g. 5 failed attempts → 15-minute lock). Revocable and regenerable from the dashboard.
+- **Offline**: Firestore persistence on; trip data, hotel locations, visa PDF and guide files cached so the pilgrim app works without internet in Saudi Arabia.
+- **Family page** shows milestones only — no names, phones, passports or money.
+- Every write by staff records `updatedBy` and `updatedAt`.
+- Write Firestore/Storage rules tests for every collection before shipping a milestone.
+
+## Working agreement
+
+- Work one milestone (from `IMPLEMENTATION_PLAN.md`) at a time. At the start, restate the milestone's tasks; at the end, check every acceptance criterion and list anything left.
+- Run `flutter analyze`, tests, and rules tests before calling a milestone done.
+- Do not add features from the out-of-scope list. If something is unclear, ask instead of guessing.
+- Keep this file updated when a decision changes.
