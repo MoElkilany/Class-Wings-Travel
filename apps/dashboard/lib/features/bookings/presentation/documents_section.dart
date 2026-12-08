@@ -8,6 +8,7 @@ import '../../../core/errors.dart';
 import '../../../core/providers.dart';
 import '../../../core/session.dart';
 import '../../../core/storage_upload.dart';
+import '../../../core/widgets/reason_dialog.dart';
 import '../../../core/widgets/ui.dart';
 import '../data/booking_providers.dart';
 import 'booking_labels.dart';
@@ -139,14 +140,17 @@ class _DocumentRowState extends ConsumerState<DocumentRow> {
       ));
 
   Future<void> _reject() async {
-    final reason = await showCupertinoDialog<String>(
-      context: context,
-      builder: (_) => const _RejectDialog(),
+    final reason = await askReason(
+      context,
+      title: DocumentStrings.rejectTitle,
+      hint: DocumentStrings.rejectHint,
+      placeholder: DocumentStrings.rejectReason,
+      confirmLabel: DocumentStrings.reject,
     );
-    if (reason == null || reason.trim().isEmpty) return;
+    if (reason == null) return;
     await _run((uid) => _repo.update(
           widget.type.key,
-          {'status': DocumentStatus.rejected.name, 'rejectReason': reason.trim()},
+          {'status': DocumentStatus.rejected.name, 'rejectReason': reason},
           uid: uid,
         ));
   }
@@ -240,60 +244,6 @@ class _DocumentRowState extends ConsumerState<DocumentRow> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _RejectDialog extends StatefulWidget {
-  const _RejectDialog();
-
-  @override
-  State<_RejectDialog> createState() => _RejectDialogState();
-}
-
-class _RejectDialogState extends State<_RejectDialog> {
-  final _reason = TextEditingController();
-
-  @override
-  void dispose() {
-    _reason.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return CupertinoAlertDialog(
-      title: const Text(DocumentStrings.rejectTitle),
-      content: Padding(
-        padding: const EdgeInsets.only(top: AppDimens.spaceSm),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(DocumentStrings.rejectHint, style: AppTextStyles.secondary.copyWith(fontSize: 15)),
-            const SizedBox(height: AppDimens.spaceSm),
-            CupertinoTextField(
-              controller: _reason,
-              autofocus: true,
-              maxLines: 3,
-              minLines: 2,
-              style: AppTextStyles.body,
-              placeholder: DocumentStrings.rejectReason,
-              onChanged: (_) => setState(() {}),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        CupertinoDialogAction(
-          onPressed: () => Navigator.pop(context),
-          child: const Text(CommonStrings.cancel),
-        ),
-        CupertinoDialogAction(
-          isDestructiveAction: true,
-          onPressed: _reason.text.trim().isEmpty ? null : () => Navigator.pop(context, _reason.text),
-          child: const Text(DocumentStrings.reject),
-        ),
-      ],
     );
   }
 }

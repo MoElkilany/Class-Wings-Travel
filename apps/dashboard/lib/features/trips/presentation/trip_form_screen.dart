@@ -200,6 +200,20 @@ class _TripFormState extends ConsumerState<TripForm> {
                 kind: ButtonKind.secondary,
                 onPressed: () => context.go(Routes.tripBookings(t!.id)),
               ),
+            if (t != null)
+              AppButton(
+                label: NavStrings.balances,
+                icon: CupertinoIcons.money_dollar_circle,
+                kind: ButtonKind.secondary,
+                onPressed: () => context.go(Routes.balances(tripId: t!.id)),
+              ),
+            if (t != null && (ref.watch(sessionProvider).value?.canSeeFinance ?? false))
+              AppButton(
+                label: NavStrings.finance,
+                icon: CupertinoIcons.chart_bar_alt_fill,
+                kind: ButtonKind.secondary,
+                onPressed: () => context.go(Routes.tripFinance(t!.id)),
+              ),
             if (!canEdit)
               const StatusBadge(icon: CupertinoIcons.eye, label: CommonStrings.readOnly, color: AppColors.textSecondary),
             if (canEdit && t != null) ..._statusActions(),

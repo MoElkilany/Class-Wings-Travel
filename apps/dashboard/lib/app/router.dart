@@ -8,6 +8,10 @@ import '../features/bookings/presentation/booking_screen.dart';
 import '../features/bookings/presentation/pilgrim_screen.dart';
 import '../features/bookings/presentation/trip_bookings_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
+import '../features/finance/presentation/finance_overview_screen.dart';
+import '../features/finance/presentation/trip_finance_screen.dart';
+import '../features/payments/presentation/balances_screen.dart';
+import '../features/payments/presentation/review_queue_screen.dart';
 import '../features/shell/presentation/dashboard_shell.dart';
 import '../features/staff/presentation/staff_screen.dart';
 import '../features/supervisors/presentation/supervisor_form_screen.dart';
@@ -33,6 +37,10 @@ abstract final class Routes {
   static const newSupervisor = '/supervisors/new';
   static String supervisor(String id) => '/supervisors/$id';
   static const staff = '/staff';
+  static const payments = '/payments';
+  static String balances({String? tripId}) => tripId == null ? '/balances' : '/balances?trip=$tripId';
+  static const finance = '/finance';
+  static String tripFinance(String tripId) => '/trips/$tripId/finance';
 }
 
 /// Re-runs the redirect whenever the session changes.
@@ -54,9 +62,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       final atLogin = state.matchedLocation == Routes.login;
       if (s == null) return atLogin ? null : Routes.login;
       if (atLogin) return Routes.trips;
-      if (state.matchedLocation.startsWith(Routes.staff) && !s.canManageStaff) {
-        return Routes.trips;
-      }
+      final loc = state.matchedLocation;
+      if (loc.startsWith(Routes.staff) && !s.canManageStaff) return Routes.trips;
+      if (loc.startsWith(Routes.payments) && !s.canReviewPayments) return Routes.trips;
+      // Sales never reach costs or profit (rules deny the data anyway).
+      final isFinance = loc.startsWith(Routes.finance) || RegExp(r'^/trips/[^/]+/finance').hasMatch(loc);
+      if (isFinance && !s.canSeeFinance) return Routes.trips;
       return null;
     },
     routes: [
@@ -74,6 +85,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: ':id',
                 builder: (_, state) => TripFormScreen(tripId: state.pathParameters['id']),
                 routes: [
+                  GoRoute(
+                    path: 'finance',
+                    builder: (_, state) => TripFinanceScreen(tripId: state.pathParameters['id']!),
+                  ),
                   GoRoute(
                     path: 'bookings',
                     builder: (_, state) => TripBookingsScreen(tripId: state.pathParameters['id']!),
@@ -126,6 +141,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                     SupervisorFormScreen(supervisorId: state.pathParameters['id']),
               ),
             ],
+          ),
+          GoRoute(
+            path: Routes.payments,
+            pageBuilder: (_, _) => const NoTransitionPage(child: ReviewQueueScreen()),
+          ),
+          GoRoute(
+            path: '/balances',
+            pageBuilder: (_, state) =>
+                NoTransitionPage(child: BalancesScreen(tripId: state.uri.queryParameters['trip'])),
+          ),
+          GoRoute(
+            path: Routes.finance,
+            pageBuilder: (_, _) => const NoTransitionPage(child: FinanceOverviewScreen()),
           ),
           GoRoute(
             path: Routes.staff,

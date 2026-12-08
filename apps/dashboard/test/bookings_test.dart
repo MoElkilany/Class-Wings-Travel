@@ -6,6 +6,7 @@ import 'package:class_wings_dashboard/features/bookings/presentation/booking_for
 import 'package:class_wings_dashboard/features/bookings/presentation/booking_screen.dart';
 import 'package:class_wings_dashboard/features/bookings/presentation/pilgrim_screen.dart';
 import 'package:class_wings_dashboard/features/bookings/presentation/trip_bookings_screen.dart';
+import 'package:class_wings_dashboard/features/payments/data/payment_providers.dart';
 import 'package:class_wings_dashboard/features/trips/data/trip_providers.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -70,6 +71,7 @@ List<Override> overridesWith({AccessCodeStatus? code}) => [
         ),
       })),
   accessCodeStatusProvider.overrideWith((ref, key) => Stream.value(code)),
+  bookingPaymentsProvider.overrideWith((ref, id) => Stream.value(const <Payment>[])),
 ];
 
 final overrides = overridesWith();

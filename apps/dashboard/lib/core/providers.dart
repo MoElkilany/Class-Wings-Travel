@@ -25,3 +25,5 @@ final documentTypeRepositoryProvider =
     Provider((ref) => DocumentTypeRepository(ref.watch(firestoreProvider)));
 final accessCodeStatusRepositoryProvider =
     Provider((ref) => AccessCodeStatusRepository(ref.watch(firestoreProvider)));
+final tripFinanceRepositoryProvider =
+    Provider((ref) => TripFinanceRepository(ref.watch(firestoreProvider)));

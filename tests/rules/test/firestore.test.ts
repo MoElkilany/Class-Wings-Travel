@@ -77,6 +77,10 @@ describe("tripFinance (owner + accountant only)", () => {
     (c, who) => updateDoc(doc(db(c), "tripFinance/trip1"), { "costs.visaPerPerson": 3000, ...stamp(who, false) }));
   write("create tripFinance", ["owner", "accountant"],
     (c, who) => setDoc(doc(db(c), `tripFinance/new_${who}`), { costs: {}, ...stamp(who) }));
+  write("costs without audit stamp", [],
+    (c) => updateDoc(doc(db(c), "tripFinance/trip1"), { "costs.visaPerPerson": 3000 }));
+  write("costs with a non-integer amount", [],
+    (c, who) => updateDoc(doc(db(c), "tripFinance/trip1"), { "costs.visaPerPerson": "3000", ...stamp(who, false) }));
 });
 
 // ------------------------------------------------------------ supervisors
@@ -124,12 +128,14 @@ describe("bookings", () => {
 // --------------------------------------------------------------- payments
 const newPayment = (who: Persona, extra: Record<string, unknown> = {}) => ({
   amount: 10000, paidAt: serverTimestamp(), method: "transfer",
-  receiptPath: "bookings/booking1/receipts/x.jpg", status: "pending", recordedBy: uidOf(who), ...extra,
+  receiptPath: "bookings/booking1/receipts/x.jpg", status: "pending", recordedBy: uidOf(who),
+  ...stamp(who), ...extra,
 });
 const review = (who: Persona, status: string, rejectReason?: string) => ({
   status, reviewedBy: uidOf(who), reviewedAt: serverTimestamp(),
   ...(rejectReason ? { rejectReason } : {}), ...stamp(who, false),
 });
+const pay1 = (c: Parameters<typeof db>[0]) => doc(db(c), "bookings/booking1/payments/pay1");
 
 describe("payments", () => {
   read("read own booking's payment", [...STAFF, "pilgrim"],
@@ -138,25 +144,43 @@ describe("payments", () => {
     (c) => getDoc(doc(db(c), "bookings/booking2/payments/pay2")));
   read("accountant review queue (collection group)", STAFF,
     (c) => getDocs(query(collectionGroup(db(c), "payments"), where("status", "==", "pending"))));
-  write("record payment (pending)", ["owner", "sales"],
+  write("record payment (pending, stamped)", ["owner", "sales"],
     (c, who) => setDoc(doc(db(c), `bookings/booking1/payments/new_${who}`), newPayment(who)));
+  write("record payment without audit stamp", [],
+    (c, who) => {
+      const { createdAt: _a, createdBy: _b, updatedAt: _c, updatedBy: _d, ...rest } = newPayment(who);
+      return setDoc(doc(db(c), `bookings/booking1/payments/new_${who}`), rest);
+    });
   write("record payment already approved", [],
     (c, who) => setDoc(doc(db(c), `bookings/booking1/payments/new_${who}`), newPayment(who, { status: "approved" })));
   write("record payment for someone else", [],
     (c, who) => setDoc(doc(db(c), `bookings/booking1/payments/new_${who}`), newPayment(who, { recordedBy: "other" })));
-  write("approve payment", ["owner", "accountant"],
-    (c, who) => updateDoc(doc(db(c), "bookings/booking1/payments/pay1"), review(who, "approved")));
+  write("record payment with zero / fractional amount", [],
+    (c, who) => setDoc(doc(db(c), `bookings/booking1/payments/new_${who}`), newPayment(who, { amount: 0 })));
+  write("record payment with unknown method", [],
+    (c, who) => setDoc(doc(db(c), `bookings/booking1/payments/new_${who}`), newPayment(who, { method: "card" })));
+  write("record payment without receipt", [],
+    (c, who) => setDoc(doc(db(c), `bookings/booking1/payments/new_${who}`), newPayment(who, { receiptPath: "" })));
+  write("approve payment", ["owner", "accountant"], (c, who) => updateDoc(pay1(c), review(who, "approved")));
+  write("approve without audit stamp", [],
+    (c, who) => updateDoc(pay1(c), { status: "approved", reviewedBy: uidOf(who), reviewedAt: serverTimestamp() }));
   write("reject payment with reason", ["owner", "accountant"],
-    (c, who) => updateDoc(doc(db(c), "bookings/booking1/payments/pay1"), review(who, "rejected", "الإيصال غير واضح")));
-  write("reject payment without reason", ["owner"],
-    (c, who) => updateDoc(doc(db(c), "bookings/booking1/payments/pay1"), review(who, "rejected")));
+    (c, who) => updateDoc(pay1(c), review(who, "rejected", "الإيصال غير واضح")));
+  write("reject payment without reason (nobody, not even owner)", [],
+    (c, who) => updateDoc(pay1(c), review(who, "rejected")));
   write("accountant changes amount while reviewing", ["owner"],
-    (c, who) => updateDoc(doc(db(c), "bookings/booking1/payments/pay1"), { ...review(who, "approved"), amount: 1 }));
+    (c, who) => updateDoc(pay1(c), { ...review(who, "approved"), amount: 1 }));
+  write("accountant corrects an approved payment to rejected", ["owner", "accountant"],
+    (c, who) => updateDoc(doc(db(c), "bookings/booking2/payments/payApproved"), review(who, "rejected", "مكرر")));
   write("edit pending payment amount", ["owner", "sales"],
-    (c) => updateDoc(doc(db(c), "bookings/booking1/payments/pay1"), { amount: 6000 }));
+    (c, who) => updateDoc(pay1(c), { amount: 6000, ...stamp(who, false) }));
+  write("edit pending payment without audit stamp", [],
+    (c) => updateDoc(pay1(c), { amount: 6000 }));
+  write("sales edits an approved payment", ["owner"],
+    (c, who) => updateDoc(doc(db(c), "bookings/booking2/payments/payApproved"), { amount: 1, ...stamp(who, false) }));
   write("sales self-approves", ["owner"],
-    (c) => updateDoc(doc(db(c), "bookings/booking1/payments/pay1"), { status: "approved" }));
-  write("delete payment", ["owner"], (c) => deleteDoc(doc(db(c), "bookings/booking1/payments/pay1")));
+    (c, who) => updateDoc(pay1(c), { status: "approved", ...stamp(who, false) }));
+  write("delete payment", ["owner"], (c) => deleteDoc(pay1(c)));
 });
 
 // --------------------------------------------------------------- pilgrims

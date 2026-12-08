@@ -72,6 +72,9 @@ abstract final class NavStrings {
   static const trips = 'الرحلات';
   static const supervisors = 'المشرفين';
   static const staff = 'الموظفين';
+  static const payments = 'مراجعة الدفعات';
+  static const balances = 'المتأخرات';
+  static const finance = 'التكاليف والأرباح';
 }
 
 abstract final class StaffStrings {
@@ -316,4 +319,92 @@ abstract final class AccessCodeStrings {
       'وادخل برقم الموبايل: $phone\n'
       'وكود الدخول: $code\n'
       'متبعتش الكود لحد غيرك.';
+}
+
+abstract final class PaymentStrings {
+  static const title = 'الدفعات';
+  static const record = 'تسجيل دفعة';
+  static const editTitle = 'تعديل الدفعة';
+  static const amount = 'المبلغ (ج.م)';
+  static const amountShort = 'المبلغ';
+  static const paidAt = 'تاريخ الدفع';
+  static const method = 'طريقة الدفع';
+  static const methodCash = 'كاش';
+  static const methodTransfer = 'تحويل';
+  static const methodOther = 'أخرى';
+  static const note = 'ملاحظة (اختياري)';
+  static const receipt = 'صورة الإيصال';
+  static const chooseReceipt = 'اختار صورة الإيصال';
+  static const changeReceipt = 'غيّر الصورة';
+  static const receiptRequired = 'لازم صورة الإيصال';
+  static const viewReceipt = 'الإيصال';
+  static const imageTooBig = 'الصورة أكبر من 10 ميجا';
+  static const statusPending = 'مستنية المراجعة';
+  static const statusApproved = 'معتمدة';
+  static const statusRejected = 'مرفوضة';
+  static const approve = 'اعتماد';
+  static const reject = 'رفض';
+  static const rejectTitle = 'رفض الدفعة';
+  static const rejectHint = 'اكتب السبب عشان السيلز يعرف يصلّحه';
+  static const rejectReason = 'سبب الرفض';
+  static const recordedNote = 'الدفعة هتفضل مستنية لحد ما المحاسب يراجعها';
+  static const none = 'مفيش دفعات لسه';
+  static const deleteConfirm = 'تمسح الدفعة دي؟ لو كانت معتمدة المدفوع هيتحسب من جديد.';
+  static const queueTitle = 'دفعات مستنية المراجعة';
+  static const queueEmpty = 'مفيش دفعات مستنية — كله اتراجع';
+  static const booking = 'الحجز';
+  static const trip = 'الرحلة';
+  static const recordedBy = 'سجّلها';
+  static const pendingCount = 'مستنية';
+  static const overpaid = 'مدفوع زيادة';
+}
+
+abstract final class BalanceStrings {
+  static const title = 'المتأخرات';
+  static const allTrips = 'كل الرحلات';
+  static const trip = 'الرحلة';
+  static const payer = 'صاحب الحجز';
+  static const total = 'الإجمالي';
+  static const paid = 'المدفوع';
+  static const remaining = 'الباقي';
+  static const bookingsCount = 'عدد الحجوزات';
+  static const totalRemaining = 'إجمالي الباقي';
+  static const empty = 'مفيش متأخرات — كل الحجوزات خالصة';
+  static const tripTotal = 'إجمالي الرحلة';
+}
+
+abstract final class FinanceStrings {
+  static const title = 'التكاليف والأرباح';
+  static const costs = 'تكاليف الرحلة';
+  static const flightPerPerson = 'الطيران للفرد';
+  static const hotelPerPerson = 'الفندق للفرد';
+  static const visaPerPerson = 'التأشيرة للفرد';
+  static const mealsPerPerson = 'الوجبات للفرد';
+  static const transportTotal = 'المواصلات (إجمالي)';
+  static const supervisorTotal = 'المشرفين (إجمالي)';
+  static const other = 'تكاليف تانية';
+  static const otherLabel = 'البند';
+  static const otherAmount = 'المبلغ';
+  static const addOther = 'إضافة بند';
+  static const costsNote = 'كل المبالغ بالجنيه المصري. التكاليف الإجمالية بتتقسم على عدد الأفراد.';
+  static const profit = 'الربح';
+  static const profitByRoom = 'الربح حسب نوع الغرفة';
+  static const people = 'الأفراد';
+  static const price = 'سعر البيع';
+  static const costPerPerson = 'التكلفة للفرد';
+  static const profitPerPerson = 'ربح الفرد';
+  static const revenue = 'المبيعات';
+  static const cost = 'التكلفة';
+  static const totals = 'الإجمالي';
+  static const collected = 'المحصّل';
+  static const outstanding = 'المتأخرات';
+  static const totalCost = 'إجمالي التكلفة';
+  static const sharedPerPerson = 'نصيب الفرد من التكاليف الإجمالية';
+  static const avgProfitPerPerson = 'متوسط ربح الفرد';
+  static const projectionNote = 'لسه مفيش حجوزات: التكاليف الإجمالية متقسمة على عدد المقاعد كتقدير';
+  static const noCosts = 'لسه متسجلتش تكاليف للرحلة دي';
+  static const allTripsTitle = 'أرباح الرحلات';
+  static const trip = 'الرحلة';
+  static const saved = 'التكاليف اتحفظت';
+  static const loss = 'خسارة';
 }

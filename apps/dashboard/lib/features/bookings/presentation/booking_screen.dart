@@ -9,6 +9,7 @@ import '../../../core/errors.dart';
 import '../../../core/session.dart';
 import '../../../core/widgets/ui.dart';
 import '../../access_codes/presentation/access_code_card.dart';
+import '../../payments/presentation/payments_section.dart';
 import '../../shell/presentation/dashboard_shell.dart';
 import '../../trips/data/trip_providers.dart';
 import '../data/booking_providers.dart';
@@ -77,7 +78,10 @@ class BookingDetails extends ConsumerWidget {
               _Fact(BookingStrings.pilgrimsCount, '${b.pilgrimIds.length}'),
               _Fact(BookingStrings.totalShort, Fmt.money(b.total)),
               _Fact(BookingStrings.paid, Fmt.money(b.paid)),
-              _Fact(BookingStrings.remaining, Fmt.money(b.remainingAmount)),
+              _Fact(
+                b.remainingAmount < 0 ? PaymentStrings.overpaid : BookingStrings.remaining,
+                Fmt.money(b.remainingAmount.abs()),
+              ),
             ],
           ),
         ),
@@ -137,6 +141,7 @@ class BookingDetails extends ConsumerWidget {
                   ),
           ),
         ),
+        PaymentsSection(booking: b),
         AccessCodeCard(type: AccessSubjectType.booking, subjectId: b.id, name: b.payerName),
       ],
     );

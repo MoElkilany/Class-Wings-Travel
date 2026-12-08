@@ -27,6 +27,11 @@ class DashboardShell extends ConsumerWidget {
     final items = [
       const _NavItem(NavStrings.trips, CupertinoIcons.airplane, Routes.trips),
       const _NavItem(NavStrings.supervisors, CupertinoIcons.person_2, Routes.supervisors),
+      if (session?.canReviewPayments ?? false)
+        const _NavItem(NavStrings.payments, CupertinoIcons.checkmark_seal, Routes.payments),
+      _NavItem(NavStrings.balances, CupertinoIcons.money_dollar_circle, Routes.balances()),
+      if (session?.canSeeFinance ?? false)
+        const _NavItem(NavStrings.finance, CupertinoIcons.chart_bar_alt_fill, Routes.finance),
       if (session?.canManageStaff ?? false)
         const _NavItem(NavStrings.staff, CupertinoIcons.person_crop_circle_badge_checkmark, Routes.staff),
     ];
@@ -128,7 +133,13 @@ class _NavTile extends StatelessWidget {
                 children: [
                   Icon(item.icon, color: color),
                   const SizedBox(width: AppDimens.spaceMd),
-                  Text(item.label, style: AppTextStyles.button.copyWith(color: color)),
+                  Flexible(
+                    child: Text(
+                      item.label,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.button.copyWith(color: color),
+                    ),
+                  ),
                 ],
               ),
       ),

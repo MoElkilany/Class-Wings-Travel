@@ -44,6 +44,10 @@ export const fixtures: Record<string, Record<string, unknown>> = {
     amount: 5000, paidAt: day(1), method: "cash", receiptPath: "bookings/booking2/receipts/pay2.jpg",
     status: "pending", recordedBy: "sales1",
   },
+  "bookings/booking2/payments/payApproved": {
+    amount: 7000, paidAt: day(1), method: "transfer", receiptPath: "bookings/booking2/receipts/payApproved.jpg",
+    status: "approved", recordedBy: "sales1", reviewedBy: "accountant1",
+  },
   "pilgrims/p1": {
     bookingId: "booking1", tripId: "trip1", fullNameAr: "محمد", fullNameEn: "Mohamed",
     gender: "male", birthDate: day(1), passportNumber: "A1", passportExpiry: day(1), requiredDocumentTypes: ["passport"],

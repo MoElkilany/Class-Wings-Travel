@@ -19,6 +19,8 @@ class StaffSession {
   bool get canManageSupervisors => role == StaffRole.owner || role == StaffRole.sales;
   bool get canEditBookings => role == StaffRole.owner || role == StaffRole.sales;
   bool get canManageStaff => role == StaffRole.owner;
+  bool get canReviewPayments => role == StaffRole.owner || role == StaffRole.accountant;
+  bool get canDeletePayments => role == StaffRole.owner;
   bool get canSeeFinance => role == StaffRole.owner || role == StaffRole.accountant;
 }
 

@@ -132,16 +132,27 @@ class BookingRepository extends CollectionRepository<Booking> {
         toJson: (p) => p.toJson(),
       );
 
-  /// Accountant review queue across all bookings.
-  Stream<List<Payment>> watchPendingPayments() => _db
+  /// Accountant review queue across all bookings, oldest first.
+  /// (Collection-group index on `payments.status`: firestore.indexes.json.)
+  Stream<List<BookingPayment>> watchPendingPayments() => _db
       .collectionGroup(FirestorePaths.payments)
       .where('status', isEqualTo: PaymentStatus.pending.name)
       .snapshots()
-      .map(
-        (s) => s.docs
-            .map((d) => Payment.fromJson({...d.data(), 'id': d.id}))
-            .toList(),
-      );
+      .map((s) {
+        final list = [
+          for (final d in s.docs)
+            BookingPayment(
+              bookingId: d.reference.parent.parent!.id,
+              payment: Payment.fromJson({...d.data(), 'id': d.id}),
+            ),
+        ]..sort((a, b) => a.payment.paidAt.compareTo(b.payment.paidAt));
+        return list;
+      });
+
+  /// Bookings that still owe money (all trips). Cancelled ones are left to
+  /// the caller to filter (keeps this a single-field, auto-indexed query).
+  Stream<List<Booking>> watchWithBalance() =>
+      watchQuery(ref.where('remaining', isGreaterThan: 0));
 }
 
 class PilgrimRepository extends CollectionRepository<Pilgrim> {
@@ -302,4 +313,12 @@ class FcmTokenRepository {
       .collection(FirestorePaths.tokens)
       .doc(token.token)
       .set(token.toJson());
+}
+
+/// A payment plus the booking it belongs to (collection-group results).
+class BookingPayment {
+  const BookingPayment({required this.bookingId, required this.payment});
+
+  final String bookingId;
+  final Payment payment;
 }

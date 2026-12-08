@@ -105,9 +105,17 @@ service cloud.firestore {
 
     // ---------- tripFinance: owner + accountant ONLY ----------
     match /tripFinance/{tripId} {
+      function validCosts() {
+        let c = incoming().costs;
+        return c is map
+          && c.get('flightPerPerson', 0) is int && c.get('visaPerPerson', 0) is int
+          && c.get('mealsPerPerson', 0) is int && c.get('transportTotal', 0) is int
+          && c.get('supervisorTotal', 0) is int && c.get('hotelPerPerson', {}) is map
+          && c.get('other', []) is list;
+      }
       allow read: if isOwner() || isAccountant();
-      allow create: if (isOwner() || isAccountant()) && createStamped();
-      allow update: if (isOwner() || isAccountant()) && stamped();
+      allow create: if (isOwner() || isAccountant()) && validCosts() && createStamped();
+      allow update: if (isOwner() || isAccountant()) && validCosts() && stamped();
       allow delete: if isOwner();
     }
 
@@ -144,26 +152,37 @@ service cloud.firestore {
       match /payments/{paymentId} {
         allow read: if isStaff() || (isPilgrim() && bookingId == myBookingId());
 
+        function validPayment() {
+          return incoming().amount is int && incoming().amount > 0
+            && incoming().method in ['cash', 'transfer', 'other']
+            && incoming().paidAt is timestamp
+            && incoming().receiptPath is string && incoming().receiptPath != ''
+            && incoming().status in ['pending', 'approved', 'rejected']
+            && (incoming().status != 'rejected' || incoming().get('rejectReason', '') != '');
+        }
+
         // Sales record a payment: always starts pending, unreviewed.
         allow create: if (isOwner() || isSales())
+          && validPayment()
           && incoming().status == 'pending'
-          && incoming().amount is int && incoming().amount > 0
           && incoming().recordedBy == request.auth.uid
-          && !incoming().keys().hasAny(['reviewedBy', 'reviewedAt', 'rejectReason']);
+          && !incoming().keys().hasAny(['reviewedBy', 'reviewedAt', 'rejectReason'])
+          && createStamped();
 
-        // Sales may fix a payment while it is still pending.
-        // Accountant reviews: only status/review fields, to approved/rejected.
-        allow update: if isOwner()
+        // Owner: anything valid. Sales may fix a payment while it is still
+        // pending. Accountant reviews: only status/review fields, to
+        // approved/rejected (a reason is required to reject).
+        allow update: if validPayment() && stamped() && (
+          isOwner()
           || (isSales()
               && existing().status == 'pending'
               && incoming().status == 'pending'
-              && !changed().hasAny(['reviewedBy', 'reviewedAt', 'rejectReason', 'recordedBy']))
+              && !changed().hasAny(['reviewedBy', 'reviewedAt', 'rejectReason', 'recordedBy', 'createdBy', 'createdAt']))
           || (isAccountant()
               && changed().hasOnly(['status', 'rejectReason', 'reviewedBy', 'reviewedAt', 'updatedAt', 'updatedBy'])
               && incoming().status in ['approved', 'rejected']
               && incoming().reviewedBy == request.auth.uid
-              && incoming().reviewedAt == request.time
-              && (incoming().status == 'approved' || incoming().get('rejectReason', '') != ''));
+              && incoming().reviewedAt == request.time));
         allow delete: if isOwner();
       }
     }

@@ -135,7 +135,18 @@ Roles live in **Firebase Auth custom claims** (`role`, plus `bookingId`/`tripId`
 - Access codes: 6 chars from `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, scrypt-hashed in `authCodes/{phone}` (functions-only, TS type in `functions/src/access/types.ts`). Login phone = booking `payerPhone` / supervisor `egyptPhone`. Callables `issueAccessCode` (also regenerates) and `revokeAccessCode`, owner/sales only. A phone holds one live code: issuing for a phone already bound to another subject fails with `already-exists` unless `replace: true` (the dashboard asks first). If the subject's phone changed, the code on the old phone is revoked. Staff see status (never the hash) in `accessCodeStatus/{type}_{id}` (staff read, functions write). The plain code is shown once, with a wa.me link prefilled with `AccessCodeStrings.whatsappMessage`.
 - `AppLinks.appDownload` is a **placeholder** URL until the store links exist (M10).
 - `DateField` takes `firstDate`/`lastDate` (birth dates from 1920; passport expiry up to +15 years).
-- Running a second emulator suite (e.g. from a worktree): `PORT_OFFSET=20 ./scripts/emulators.sh` shifts every port (writes the gitignored `.firebase.offset.json`), and apps take `--dart-define=EMULATOR_PORT_OFFSET=20`. Use 20, not 10: Chrome blocks port 5060.
+- Running a second emulator suite (e.g. from a worktree): `PORT_OFFSET=20` works for `emulators.sh`, `test-rules.sh` and `test-functions.sh` (shared logic in `scripts/env.sh`; writes the gitignored `.firebase.offset.json`), and apps take `--dart-define=EMULATOR_PORT_OFFSET=20`. Use 20, not 10: Chrome blocks port 5060.
+
+## Payments & finance (M4)
+
+- Booking totals: `onPaymentWrite` (payment approve/reject/edit/delete) and `onBookingWrite` (new booking, changed `total`) both call `recomputeBookingTotals`, a transaction that sums **approved** payments and writes `paid`/`remaining` only when they differ (so the booking trigger settles and doesn't loop). `remaining` may go negative (overpaid, shown as "مدفوع زيادة"). Bookings that existed before these triggers get totals on their next write.
+- Payment rules: create needs owner/sales, `pending`, own `recordedBy`, int amount > 0, known method, receipt path, audit stamp. Updates always need the stamp and a valid payment; a reason is required for `rejected` (owner too). Sales edit only pending payments; the accountant changes only status/review fields (may also correct approved ↔ rejected). Delete is owner-only. Receipts are images (`bookings/{id}/receipts/{paymentId}.jpg`, ≤ 10 MB) and required.
+- `tripFinance` rules also check that cost fields are ints/maps/lists.
+- Review queue = collection-group query on `payments.status == pending` (field override in `firestore.indexes.json`), sorted client-side by `paidAt`; rows carry `bookingId` from the doc path (`BookingPayment`).
+- Outstanding balances = `bookings where remaining > 0` (single-field index), with cancelled bookings filtered client-side; visible to all staff (no costs on it).
+- Profit (`TripProfit` in core, unit-tested): per-person variable cost = flight + hotel[room] + visa + meals; group costs (transport, supervisors, other) are split over the people sold, or over the seats before anyone books (a projection). Revenue = booking totals after discounts. Total cost counts group costs in full. Per-room "ربح الفرد" uses the list price.
+- UI: `/payments` (owner + accountant), `/balances?trip=`, `/finance` and `/trips/:id/finance` (owner + accountant; the router redirects sales, rules deny the data). The shared `askReason` dialog serves document and payment rejects.
+- **Not done in M4:** notifying the pilgrim when a payment is approved (part of `onPaymentWrite` in the plan) waits for FCM tokens in M7.
 
 ## Working agreement
 
