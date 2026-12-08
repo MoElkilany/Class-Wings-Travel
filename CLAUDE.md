@@ -46,7 +46,7 @@ storage.rules
 remoteconfig.template.json
 ```
 
-Dart packages form a **pub workspace** (root `pubspec.yaml`); run `flutter pub get` at the root. Mobile bundle id / Android package: `com.classwings.travel`. Apps run against emulators with `--dart-define=USE_EMULATORS=true` (emulator wiring lives in `packages/core` `FirebaseBootstrap`). Hosting emulator uses port 5050 (dashboard) / 5055 (family) — 5000 is taken by macOS AirPlay.
+Dart packages form a **pub workspace** (root `pubspec.yaml`); run `flutter pub get` at the root. Mobile bundle id / Android package: `com.classwings.travel`. Apps run against emulators with `--dart-define=USE_EMULATORS=true` (emulator wiring lives in `packages/core` `FirebaseBootstrap`). On web, Auth is connected to the emulator from inside `Firebase.initializeApp` (`auth_emulator_hook`), because a saved session is restored there before `init` returns; emulator builds refuse to start if Auth is not on the emulator. Hosting emulator uses port 5050 (dashboard) / 5055 (family) — 5000 is taken by macOS AirPlay.
 
 ## Tech choices
 

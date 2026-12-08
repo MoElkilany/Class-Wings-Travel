@@ -5,6 +5,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
+import 'auth_emulator_hook/auth_emulator_hook.dart';
+
 /// Region used for every Cloud Function (see CLAUDE.md).
 const functionsRegion = 'europe-west1';
 
@@ -40,6 +42,12 @@ abstract final class FirebaseBootstrap {
     FirebaseOptions options, {
     bool useEmulators = useFirebaseEmulators,
   }) async {
+    if (useEmulators) {
+      // Web: Auth must be connected while `initializeApp` creates it, before
+      // it restores a saved session (see registerAuthEmulatorHook).
+      registerAuthEmulatorHook(_connectAuthEmulator);
+    }
+
     await Firebase.initializeApp(options: options);
 
     // Offline-first: pilgrims use the app in Saudi Arabia without internet.
@@ -64,11 +72,17 @@ abstract final class FirebaseBootstrap {
   static Future<void> _connectEmulators() async {
     if (_connectedToEmulators) return;
     final host = emulatorHost;
-    await FirebaseAuth.instance.useAuthEmulator(host, EmulatorPorts.auth);
+    // No-op on web when the hook already connected Auth.
+    await _connectAuthEmulator();
+    // Fail loudly rather than fall back to production silently.
+    assertAuthEmulatorAttached(host, EmulatorPorts.auth);
     FirebaseFirestore.instance.useFirestoreEmulator(host, EmulatorPorts.firestore);
     await FirebaseStorage.instance.useStorageEmulator(host, EmulatorPorts.storage);
     FirebaseFunctions.instanceFor(region: functionsRegion)
         .useFunctionsEmulator(host, EmulatorPorts.functions);
     _connectedToEmulators = true;
   }
+
+  static Future<void> _connectAuthEmulator() =>
+      FirebaseAuth.instance.useAuthEmulator(emulatorHost, EmulatorPorts.auth);
 }
