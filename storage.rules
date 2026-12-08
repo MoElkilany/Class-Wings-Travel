@@ -1,8 +1,103 @@
 rules_version = '2';
 
-// M0: deny everything. Real rules arrive in M1, mirroring firestore.rules.
+// Mirrors firestore.rules (IMPLEMENTATION_PLAN.md section 2 + 3).
+// Cross-service lookups read Firestore to check booking/trip membership.
 service firebase.storage {
   match /b/{bucket}/o {
+
+    function signedIn() { return request.auth != null; }
+    function role() { return signedIn() ? request.auth.token.get('role', '') : ''; }
+    function isOwner() { return role() == 'owner'; }
+    function isAccountant() { return role() == 'accountant'; }
+    function isSales() { return role() == 'sales'; }
+    function isStaff() { return role() in ['owner', 'accountant', 'sales']; }
+    function isStaffWriter() { return isOwner() || isSales(); }
+    function isSupervisor() { return role() == 'supervisor'; }
+    function isPilgrim() { return role() == 'pilgrim'; }
+    function mySupervisorId() { return request.auth.token.get('supervisorId', ''); }
+    function myBookingId() { return request.auth.token.get('bookingId', ''); }
+    function myTripId() { return request.auth.token.get('tripId', ''); }
+
+    function tripData(tripId) {
+      return firestore.get(/databases/(default)/documents/trips/$(tripId)).data;
+    }
+    function pilgrimData(pilgrimId) {
+      return firestore.get(/databases/(default)/documents/pilgrims/$(pilgrimId)).data;
+    }
+    function assignedTo(tripId) {
+      let sup = tripData(tripId).supervisorIds;
+      return isSupervisor()
+          && (sup.primary == mySupervisorId() || sup.get('backup', null) == mySupervisorId());
+    }
+    function pilgrimOfMyBooking(pilgrimId) {
+      return isPilgrim() && pilgrimData(pilgrimId).bookingId == myBookingId();
+    }
+    function pilgrimInMyTrips(pilgrimId) {
+      return isSupervisor() && assignedTo(pilgrimData(pilgrimId).tripId);
+    }
+
+    // Uploads: images or PDF only, with size caps.
+    function isImage() { return request.resource.contentType.matches('image/.*'); }
+    function isPdf() { return request.resource.contentType == 'application/pdf'; }
+    function under(mb) { return request.resource.size < mb * 1024 * 1024; }
+    function imageUpload() { return isImage() && under(10); }
+    function docUpload() { return (isImage() || isPdf()) && under(15); }
+
+    // ----- pilgrim documents (passport, visa, ...) -----
+    match /pilgrims/{pilgrimId}/documents/{file} {
+      allow read: if isStaff() || pilgrimOfMyBooking(pilgrimId);
+      allow write: if docUpload() && (isStaffWriter() || pilgrimOfMyBooking(pilgrimId));
+      allow delete: if isStaffWriter();
+    }
+
+    // ----- pilgrim photo (shown on supervisor attendance list) -----
+    match /pilgrims/{pilgrimId}/photo.jpg {
+      allow read: if isStaff() || pilgrimOfMyBooking(pilgrimId) || pilgrimInMyTrips(pilgrimId);
+      allow write: if imageUpload() && isStaffWriter();
+      allow delete: if isStaffWriter();
+    }
+
+    // ----- payment receipts -----
+    match /bookings/{bookingId}/receipts/{file} {
+      allow read: if isStaff() || (isPilgrim() && bookingId == myBookingId());
+      allow write: if imageUpload() && isStaffWriter();
+      allow delete: if isOwner();
+    }
+
+    // ----- trip album -----
+    match /trips/{tripId}/photos/{file} {
+      allow read: if isStaff() || (isPilgrim() && tripId == myTripId()) || assignedTo(tripId);
+      allow write: if imageUpload() && (isOwner() || assignedTo(tripId));
+      allow delete: if isOwner() || assignedTo(tripId);
+    }
+
+    // ----- trip cover (public, guest mode) -----
+    match /trips/{tripId}/cover.jpg {
+      allow read: if true;
+      allow write: if imageUpload() && isStaffWriter();
+      allow delete: if isStaffWriter();
+    }
+
+    // ----- supervisor photos -----
+    match /supervisors/{file} {
+      allow read: if signedIn() && role() != '';
+      allow write: if imageUpload() && isStaffWriter();
+      allow delete: if isStaffWriter();
+    }
+
+    // ----- guide + offers (public) -----
+    match /guides/{guideId}/{file} {
+      allow read: if true;
+      allow write: if docUpload() && isStaffWriter();
+      allow delete: if isStaffWriter();
+    }
+
+    match /offers/{file} {
+      allow read: if true;
+      allow write: if imageUpload() && isStaffWriter();
+      allow delete: if isStaffWriter();
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

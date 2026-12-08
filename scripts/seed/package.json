@@ -1,0 +1,13 @@
+{
+  "name": "class-wings-seed",
+  "private": true,
+  "description": "Loads demo data into the local Firebase emulators (never production).",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "seed": "node seed.ts"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1"
+  }
+}

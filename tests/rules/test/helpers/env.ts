@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { setLogLevel } from "firebase/firestore";
+import { it } from "node:test";
+import { setLogLevel, serverTimestamp } from "firebase/firestore";
 import {
+  assertFails,
+  assertSucceeds,
   initializeTestEnvironment,
   type RulesTestContext,
   type RulesTestEnvironment,
@@ -32,14 +35,19 @@ export async function createTestEnv(): Promise<RulesTestEnvironment> {
   });
 }
 
-/** Custom-claim shapes for every role (see CLAUDE.md "Roles and access"). */
+/**
+ * Custom-claim shapes for every role (see CLAUDE.md "Roles and access").
+ * supervisor (sup1) is assigned to trip1; otherSupervisor (sup3) is not.
+ * pilgrim belongs to booking1 on trip1.
+ */
 export const users = {
   owner: { uid: "owner1", claims: { role: "owner" } },
   accountant: { uid: "acc1", claims: { role: "accountant" } },
   sales: { uid: "sales1", claims: { role: "sales" } },
-  supervisor: { uid: "sup1", claims: { role: "supervisor", supervisorId: "sup1" } },
+  supervisor: { uid: "supUid1", claims: { role: "supervisor", supervisorId: "sup1" } },
+  otherSupervisor: { uid: "supUid3", claims: { role: "supervisor", supervisorId: "sup3" } },
   pilgrim: {
-    uid: "pil1",
+    uid: "pilUid1",
     claims: { role: "pilgrim", bookingId: "booking1", tripId: "trip1" },
   },
 } as const;
@@ -52,4 +60,46 @@ export function as(env: RulesTestEnvironment, who: Persona): RulesTestContext {
   if (who === "guest") return env.unauthenticatedContext();
   const u = users[who];
   return env.authenticatedContext(u.uid, { ...u.claims });
+}
+
+export function uidOf(who: Persona): string {
+  return who === "guest" ? "" : users[who].uid;
+}
+
+/** Audit fields a staff write must carry. */
+export function stamp(who: Persona, isNew = true): Record<string, unknown> {
+  const uid = uidOf(who);
+  return {
+    ...(isNew ? { createdBy: uid, createdAt: serverTimestamp() } : {}),
+    updatedBy: uid,
+    updatedAt: serverTimestamp(),
+  };
+}
+
+export type Op = (ctx: RulesTestContext, who: Persona) => Promise<unknown>;
+
+/**
+ * One matrix row: [allowed] personas must succeed, every other persona must
+ * fail. [reset] runs before each attempt so writes never leak between them.
+ */
+export function access(
+  name: string,
+  allowed: Persona[],
+  op: Op,
+  opts: { env: () => RulesTestEnvironment; reset: () => Promise<void> },
+): void {
+  it(`${name} — allowed: ${allowed.length ? allowed.join(", ") : "nobody"}`, async () => {
+    for (const who of personas) {
+      await opts.reset();
+      const run = op(as(opts.env(), who), who);
+      try {
+        if (allowed.includes(who)) await assertSucceeds(run);
+        else await assertFails(run);
+      } catch (e) {
+        throw new Error(
+          `${name}: expected ${allowed.includes(who) ? "ALLOW" : "DENY"} for ${who}\n${e}`,
+        );
+      }
+    }
+  });
 }

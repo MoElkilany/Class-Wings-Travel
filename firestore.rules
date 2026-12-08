@@ -1,9 +1,258 @@
 rules_version = '2';
 
-// M0: deny everything. Real rules per collection arrive in M1
-// (see the security matrix in IMPLEMENTATION_PLAN.md, section 3).
+// Security matrix: IMPLEMENTATION_PLAN.md section 3. Roles come from Firebase
+// Auth custom claims: role, plus bookingId/tripId (pilgrim) or supervisorId.
+// Every row has positive + negative tests in tests/rules.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---------- identity ----------
+    function signedIn() { return request.auth != null; }
+    function role() { return signedIn() ? request.auth.token.get('role', '') : ''; }
+    function isOwner() { return role() == 'owner'; }
+    function isAccountant() { return role() == 'accountant'; }
+    function isSales() { return role() == 'sales'; }
+    function isStaff() { return role() in ['owner', 'accountant', 'sales']; }
+    function isSupervisor() { return role() == 'supervisor'; }
+    function isPilgrim() { return role() == 'pilgrim'; }
+    function mySupervisorId() { return request.auth.token.get('supervisorId', ''); }
+    function myBookingId() { return request.auth.token.get('bookingId', ''); }
+    function myTripId() { return request.auth.token.get('tripId', ''); }
+
+    // ---------- data helpers ----------
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function changed() { return incoming().diff(existing()).affectedKeys(); }
+
+    // Staff writes must carry the audit stamp (CLAUDE.md).
+    function stamped() {
+      return incoming().updatedBy == request.auth.uid
+          && incoming().updatedAt == request.time;
+    }
+    function createStamped() {
+      return stamped()
+          && incoming().createdBy == request.auth.uid
+          && incoming().createdAt == request.time;
+    }
+
+    function tripDoc(tripId) {
+      return get(/databases/$(database)/documents/trips/$(tripId)).data;
+    }
+    function assignedTo(tripId) {
+      let sup = tripDoc(tripId).supervisorIds;
+      return isSupervisor()
+          && (sup.primary == mySupervisorId() || sup.get('backup', null) == mySupervisorId());
+    }
+    function inMyTrip(tripId) { return isPilgrim() && tripId == myTripId(); }
+
+    // ---------- trips ----------
+    // Cost fields never live here (finance is isolated in tripFinance).
+    function validTrip() {
+      return incoming().type in ['umrah', 'hajj']
+          && incoming().status in ['draft', 'published', 'ongoing', 'completed']
+          && incoming().seats is int
+          && incoming().prices.quad is int
+          && incoming().prices.triple is int
+          && incoming().prices.double is int
+          && !incoming().keys().hasAny(['costs', 'summary', 'profit']);
+    }
+
+    match /trips/{tripId} {
+      allow read: if isStaff() || (resource.data.status != 'draft');
+      allow create: if (isOwner() || isSales()) && validTrip() && createStamped();
+      allow update: if (isOwner() || isSales()) && validTrip() && stamped();
+      allow delete: if isOwner();
+
+      // ----- gatherings + attendance -----
+      match /gatherings/{gatheringId} {
+        allow read: if isStaff() || inMyTrip(tripId) || assignedTo(tripId);
+        allow create: if isOwner()
+          || (assignedTo(tripId)
+              && incoming().createdBy == mySupervisorId()
+              && incoming().status == 'open'
+              && incoming().type in ['visit', 'bus', 'airport', 'hotel_return', 'other']);
+        allow update: if isOwner()
+          || (assignedTo(tripId) && incoming().createdBy == existing().createdBy);
+        allow delete: if isOwner();
+
+        match /attendance/{pilgrimId} {
+          allow read: if isStaff() || inMyTrip(tripId) || assignedTo(tripId);
+          allow create, update: if isOwner()
+            || (assignedTo(tripId)
+                && incoming().markedBy == mySupervisorId()
+                && incoming().status in ['present', 'absent', 'excused']
+                && incoming().markedAt == request.time);
+          allow delete: if isOwner() || assignedTo(tripId);
+        }
+      }
+
+      // ----- milestones -----
+      match /milestones/{milestoneId} {
+        allow read: if isStaff() || inMyTrip(tripId) || assignedTo(tripId);
+        allow create, update: if isOwner()
+          || (assignedTo(tripId) && incoming().createdBy == mySupervisorId());
+        allow delete: if isOwner() || assignedTo(tripId);
+      }
+
+      // ----- photos (album) -----
+      match /photos/{photoId} {
+        allow read: if isStaff() || inMyTrip(tripId) || assignedTo(tripId);
+        allow create, update: if isOwner()
+          || (assignedTo(tripId) && incoming().uploadedBy == mySupervisorId());
+        allow delete: if isOwner() || assignedTo(tripId);
+      }
+    }
+
+    // ---------- tripFinance: owner + accountant ONLY ----------
+    match /tripFinance/{tripId} {
+      allow read: if isOwner() || isAccountant();
+      allow create: if (isOwner() || isAccountant()) && createStamped();
+      allow update: if (isOwner() || isAccountant()) && stamped();
+      allow delete: if isOwner();
+    }
+
+    // ---------- supervisors ----------
+    match /supervisors/{supervisorId} {
+      allow read: if isStaff()
+        || (isSupervisor() && supervisorId == mySupervisorId())
+        || (isPilgrim() && supervisorId in [
+              tripDoc(myTripId()).supervisorIds.primary,
+              tripDoc(myTripId()).supervisorIds.get('backup', null)
+            ]);
+      allow create: if (isOwner() || isSales()) && createStamped();
+      allow update: if (isOwner() || isSales()) && stamped();
+      allow delete: if isOwner();
+    }
+
+    // ---------- bookings ----------
+    // paid/remaining are written ONLY by Cloud Functions (admin SDK).
+    match /bookings/{bookingId} {
+      allow read: if isStaff() || (isPilgrim() && bookingId == myBookingId());
+      allow create: if (isOwner() || isSales())
+        && !incoming().keys().hasAny(['paid', 'remaining'])
+        && incoming().total is int
+        && incoming().roomType in ['quad', 'triple', 'double']
+        && incoming().status in ['active', 'cancelled']
+        && createStamped();
+      allow update: if (isOwner() || isSales())
+        && !changed().hasAny(['paid', 'remaining'])
+        && incoming().total is int
+        && stamped();
+      allow delete: if isOwner();
+
+      // ----- payments -----
+      match /payments/{paymentId} {
+        allow read: if isStaff() || (isPilgrim() && bookingId == myBookingId());
+
+        // Sales record a payment: always starts pending, unreviewed.
+        allow create: if (isOwner() || isSales())
+          && incoming().status == 'pending'
+          && incoming().amount is int && incoming().amount > 0
+          && incoming().recordedBy == request.auth.uid
+          && !incoming().keys().hasAny(['reviewedBy', 'reviewedAt', 'rejectReason']);
+
+        // Sales may fix a payment while it is still pending.
+        // Accountant reviews: only status/review fields, to approved/rejected.
+        allow update: if isOwner()
+          || (isSales()
+              && existing().status == 'pending'
+              && incoming().status == 'pending'
+              && !changed().hasAny(['reviewedBy', 'reviewedAt', 'rejectReason', 'recordedBy']))
+          || (isAccountant()
+              && changed().hasOnly(['status', 'rejectReason', 'reviewedBy', 'reviewedAt', 'updatedAt', 'updatedBy'])
+              && incoming().status in ['approved', 'rejected']
+              && incoming().reviewedBy == request.auth.uid
+              && incoming().reviewedAt == request.time
+              && (incoming().status == 'approved' || incoming().get('rejectReason', '') != ''));
+        allow delete: if isOwner();
+      }
+    }
+
+    // Collection-group queries (accountant review queue, balances).
+    match /{path=**}/payments/{paymentId} {
+      allow read: if isStaff();
+    }
+
+    // ---------- pilgrims ----------
+    match /pilgrims/{pilgrimId} {
+      allow read: if isStaff()
+        || (isPilgrim() && resource.data.bookingId == myBookingId())
+        || assignedTo(resource.data.tripId);
+      allow create: if (isOwner() || isSales()) && createStamped();
+      allow update: if (isOwner() || isSales()) && stamped();
+      allow delete: if isOwner() || isSales();
+
+      function pilgrimOfMyBooking() {
+        return isPilgrim()
+          && get(/databases/$(database)/documents/pilgrims/$(pilgrimId)).data.bookingId == myBookingId();
+      }
+
+      // ----- documents -----
+      match /documents/{docId} {
+        allow read: if isStaff() || pilgrimOfMyBooking();
+        allow create: if (isOwner() || isSales())
+          || (pilgrimOfMyBooking()
+              && incoming().status == 'pending'
+              && incoming().uploadedBy == 'pilgrim'
+              && !incoming().keys().hasAny(['rejectReason']));
+        // Pilgrim may re-upload (back to pending) unless already accepted.
+        allow update: if (isOwner() || isSales())
+          || (pilgrimOfMyBooking()
+              && existing().status != 'accepted'
+              && incoming().status == 'pending'
+              && incoming().uploadedBy == 'pilgrim'
+              && incoming().type == existing().type
+              && changed().hasOnly(['filePath', 'status', 'uploadedBy', 'uploadedAt', 'rejectReason']));
+        allow delete: if isOwner() || isSales();
+      }
+    }
+
+    // ---------- documentTypes ----------
+    match /documentTypes/{typeId} {
+      allow read: if signedIn() && role() != '';
+      allow create: if (isOwner() || isSales()) && createStamped();
+      allow update: if (isOwner() || isSales()) && stamped();
+      allow delete: if isOwner() || isSales();
+    }
+
+    // ---------- guides + offers (public when published) ----------
+    match /guides/{guideId} {
+      allow read: if isStaff() || resource.data.published == true;
+      allow create: if (isOwner() || isSales()) && createStamped();
+      allow update: if (isOwner() || isSales()) && stamped();
+      allow delete: if isOwner() || isSales();
+    }
+
+    match /offers/{offerId} {
+      allow read: if isStaff() || resource.data.published == true;
+      allow create: if (isOwner() || isSales()) && createStamped();
+      allow update: if (isOwner() || isSales()) && stamped();
+      allow delete: if isOwner() || isSales();
+    }
+
+    // ---------- settings ----------
+    match /settings/app {
+      allow read: if true;
+      allow write: if isOwner() && stamped();
+    }
+
+    // ---------- users (staff profiles; created by createStaffUser) ----------
+    match /users/{uid} {
+      allow read: if isOwner() || (isStaff() && uid == request.auth.uid);
+      allow write: if isOwner();
+    }
+
+    // ---------- authCodes: Cloud Functions only ----------
+    match /authCodes/{phone} {
+      allow read, write: if false;
+    }
+
+    // ---------- push tokens ----------
+    match /fcmTokens/{uid}/tokens/{token} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Everything else stays closed.
     match /{document=**} {
       allow read, write: if false;
     }

@@ -109,6 +109,15 @@ Roles live in **Firebase Auth custom claims** (`role`, plus `bookingId`/`tripId`
 - Every write by staff records `updatedBy` and `updatedAt`.
 - Write Firestore/Storage rules tests for every collection before shipping a milestone.
 
+## Data layer decisions (M1)
+
+- Models: `packages/core/lib/src/models` (freezed + json_serializable; run build_runner after edits). Doc ids are injected as `id` on read and never written. Enums are stored as the snake_case strings from the plan.
+- `Booking.paid`/`remaining` are read-only in Dart (`includeToJson: false`); rules reject them from every client, owner included.
+- Repositories: `packages/core/lib/src/data`. `CollectionRepository.save/update` add the audit stamp (`updatedBy`/`updatedAt`, plus `created*` on create); rules require it on staff collections.
+- Rules choices beyond the matrix: deleting trips, bookings and payments is owner-only; sales may edit a payment only while it is pending; accountant may change only status/review fields and must give a reason to reject; a pilgrim may re-upload a document unless it is accepted; supervisors cannot edit their own profile; guides/offers are public only when `published == true`; draft trips are staff-only.
+- Rules tests: `tests/rules` — table-driven, every case checks all 7 personas (guest, owner, accountant, sales, assigned supervisor, unassigned supervisor, pilgrim). Run with `./scripts/test-rules.sh`.
+- `authCodes` has no Dart model (functions-only); it gets a TypeScript type with the functions in M3.
+
 ## Working agreement
 
 - Work one milestone (from `IMPLEMENTATION_PLAN.md`) at a time. At the start, restate the milestone's tasks; at the end, check every acceptance criterion and list anything left.

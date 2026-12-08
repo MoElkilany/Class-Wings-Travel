@@ -13,7 +13,7 @@ Read [`CLAUDE.md`](CLAUDE.md) for rules and [`IMPLEMENTATION_PLAN.md`](IMPLEMENT
 | `functions` | Cloud Functions, TypeScript, Node 24, region `europe-west1` |
 | `family_page` | Static page for relatives (Firebase Hosting, target `family`) |
 | `tests/rules` | Firestore + Storage rules tests (`@firebase/rules-unit-testing`, `node --test`) |
-| `scripts` | Emulator and rules-test helpers |
+| `scripts` | Emulator, rules-test and seed helpers (`scripts/seed` loads demo data) |
 
 The Dart packages form a [pub workspace](https://dart.dev/tools/pub/workspaces): run `flutter pub get` once at the repo root.
 
@@ -53,6 +53,20 @@ cd apps/mobile && flutter run --dart-define=USE_EMULATORS=true
 
 ```bash
 cd apps/dashboard && flutter run -d chrome --dart-define=USE_EMULATORS=true
+```
+
+Load demo data into the running emulators (clears emulator Firestore + Auth first):
+
+```bash
+./scripts/seed.sh
+```
+
+Staff logins (emulator only): `owner@classwings.test`, `accountant@classwings.test`, `sales@classwings.test`, password `Test1234!`.
+
+After changing a model in `packages/core/lib/src/models`, regenerate code:
+
+```bash
+cd packages/core && dart run build_runner build --delete-conflicting-outputs
 ```
 
 Android emulator reaches the host at `10.0.2.2` automatically. On a real phone add `--dart-define=EMULATOR_HOST=<your LAN IP>`.
