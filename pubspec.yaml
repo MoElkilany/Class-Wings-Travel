@@ -1,0 +1,14 @@
+name: class_wings_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+# Dart pub workspace: one `flutter pub get` at the repo root resolves every package.
+workspace:
+  - apps/mobile
+  - apps/dashboard
+  - packages/core
+
+dev_dependencies:
+  flutter_lints: ^6.0.0

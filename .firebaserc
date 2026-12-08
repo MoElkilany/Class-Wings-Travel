@@ -1,0 +1,13 @@
+{
+  "projects": {
+    "default": "class-wings-travel"
+  },
+  "targets": {
+    "class-wings-travel": {
+      "hosting": {
+        "dashboard": ["class-wings-travel"],
+        "family": ["class-wings-family"]
+      }
+    }
+  }
+}

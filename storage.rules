@@ -1,0 +1,10 @@
+rules_version = '2';
+
+// M0: deny everything. Real rules arrive in M1, mirroring firestore.rules.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

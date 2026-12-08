@@ -1,0 +1,25 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+pubspec_overrides.yaml
+
+# Node
+node_modules/
+functions/lib/
+npm-debug.log*
+
+# Firebase
+.firebase/
+*-debug.log
+.emulator-data/
+.runtimeconfig.json
+functions/.env.local
+
+# OS
+.DS_Store

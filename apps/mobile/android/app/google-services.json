@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "344269273438",
+    "project_id": "class-wings-travel",
+    "storage_bucket": "class-wings-travel.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:344269273438:android:f1a05827e26f0f4c21b7cf",
+        "android_client_info": {
+          "package_name": "com.classwings.travel"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDC45OQumGmgp13Q02od_h7gYIfhKg2GVs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

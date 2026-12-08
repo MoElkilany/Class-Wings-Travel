@@ -1,0 +1,11 @@
+{
+  "parameters": {
+    "min_version_ios": { "defaultValue": { "value": "0.0.0" }, "description": "Below this version the iOS app shows a blocking update screen." },
+    "min_version_android": { "defaultValue": { "value": "0.0.0" }, "description": "Below this version the Android app shows a blocking update screen." },
+    "latest_version_ios": { "defaultValue": { "value": "0.1.0" }, "description": "Below this version the iOS app shows a dismissible update prompt." },
+    "latest_version_android": { "defaultValue": { "value": "0.1.0" }, "description": "Below this version the Android app shows a dismissible update prompt." },
+    "update_message_ar": { "defaultValue": { "value": "في نسخة جديدة من التطبيق، حدّثه عشان تستمتع بكل المميزات." }, "description": "Arabic text on the update screen/prompt." },
+    "app_store_url": { "defaultValue": { "value": "" }, "description": "App Store link (filled at release)." },
+    "play_store_url": { "defaultValue": { "value": "" }, "description": "Google Play link (filled at release)." }
+  }
+}

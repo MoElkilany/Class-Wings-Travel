@@ -37,12 +37,16 @@ Booking or payment inside the app · installments · Nusuk integration · review
   /core              # shared Dart: models (freezed), enums, repositories, Firebase services, theme tokens
 /functions           # Cloud Functions, TypeScript, Node LTS
 /family_page         # static HTML/JS page, served by Firebase Hosting
+/tests/rules         # Firestore + Storage rules tests (node --test, run via scripts/test-rules.sh)
+/scripts             # emulators.sh, test-rules.sh (set JAVA_HOME fallback)
 firebase.json
 firestore.rules
 firestore.indexes.json
 storage.rules
 remoteconfig.template.json
 ```
+
+Dart packages form a **pub workspace** (root `pubspec.yaml`); run `flutter pub get` at the root. Mobile bundle id / Android package: `com.classwings.travel`. Apps run against emulators with `--dart-define=USE_EMULATORS=true` (emulator wiring lives in `packages/core` `FirebaseBootstrap`). Hosting emulator uses port 5050 (dashboard) / 5055 (family) — 5000 is taken by macOS AirPlay.
 
 ## Tech choices
 
@@ -52,13 +56,13 @@ remoteconfig.template.json
 - Architecture: feature-first folders; each feature has `data/` (repositories), `domain/` (models/use cases if needed), `presentation/` (screens, widgets, providers). Keep it pragmatic — no empty layers.
 - Firebase packages: `firebase_core`, `firebase_auth`, `cloud_firestore`, `firebase_storage`, `cloud_functions`, `firebase_messaging`, `firebase_remote_config`.
 - Other: `package_info_plus` (force update), `url_launcher` (calls, WhatsApp, maps, stores), `share_plus`, `cached_network_image`, a PDF viewer (e.g. `pdfx`), `image_picker` / `file_picker`.
-- Functions: TypeScript, `firebase-functions` v2 API, `firebase-admin`. Region: pick one and use it everywhere (default `europe-west1` unless told otherwise).
+- Functions: TypeScript, `firebase-functions` v2 API, `firebase-admin`, Node 24. Region: `europe-west1` everywhere (set via `setGlobalOptions`; apps use `functionsRegion` from core).
 
 ## UI rules (mobile and dashboard)
 
 - **iOS style first**: `CupertinoApp`, Cupertino widgets everywhere, same look on Android. Use Material widgets only where Cupertino has no equivalent (e.g. data tables on the dashboard).
 - **Arabic only, RTL**: `locale: Locale('ar')`, Global Cupertino/Material/Widgets localization delegates. All UI strings in Arabic, kept in one strings file (no hard-coded strings scattered in widgets).
-- **Font: Cairo**, bundled as an asset (must work offline). Body text ≥ 17pt in the mobile app; tap targets ≥ 48pt.
+- **Font: Cairo**, bundled in `packages/core/assets/fonts` (weights 400/600/700, static instances of the OFL variable font; works offline). Use `AppTextStyles` / `AppFonts` from core. Body text ≥ 17pt in the mobile app; tap targets ≥ 48pt.
 - **Elderly-friendly**: large text, clear buttons, icons + words, never color alone for status.
 - **Light mode only** in v1.
 - Mobile pilgrim tabs (`CupertinoTabBar`): الرئيسية · رحلتي · أوراقي · دليلك · حسابي.
