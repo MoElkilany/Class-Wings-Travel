@@ -327,10 +327,44 @@ describe("guides and offers", () => {
     (c) => getDocs(query(collection(db(c), "guides"), where("published", "==", true))));
   read("read published offer", everyone, (c) => getDoc(doc(db(c), "offers/published")));
   read("read draft offer", STAFF, (c) => getDoc(doc(db(c), "offers/draft")));
+  read("list all guides (incl. drafts)", STAFF, (c) => getDocs(collection(db(c), "guides")));
+  read("list published offers", everyone,
+    (c) => getDocs(query(collection(db(c), "offers"), where("published", "==", true))));
+  read("list all offers (incl. drafts)", STAFF, (c) => getDocs(collection(db(c), "offers")));
+
+  const guide = { titleAr: "x", contentType: "images", files: ["guides/g/1.jpg", "guides/g/2.jpg"], order: 3, published: false };
   write("create guide", ["owner", "sales"],
-    (c, who) => setDoc(doc(db(c), `guides/new_${who}`), { titleAr: "x", contentType: "pdf", files: [], order: 3, published: false, ...stamp(who) }));
+    (c, who) => setDoc(doc(db(c), `guides/new_${who}`), { ...guide, coverPath: "guides/g/cover.jpg", ...stamp(who) }));
+  write("create guide without audit stamp", [],
+    (c, who) => setDoc(doc(db(c), `guides/new_${who}`), guide));
+  write("create guide with bad content type", [],
+    (c, who) => setDoc(doc(db(c), `guides/new_${who}`), { ...guide, contentType: "video", ...stamp(who) }));
+  write("create pdf guide with two files", [],
+    (c, who) => setDoc(doc(db(c), `guides/new_${who}`), { ...guide, contentType: "pdf", ...stamp(who) }));
+  write("create guide with empty title", [],
+    (c, who) => setDoc(doc(db(c), `guides/new_${who}`), { ...guide, titleAr: "", ...stamp(who) }));
+  write("create guide with string order", [],
+    (c, who) => setDoc(doc(db(c), `guides/new_${who}`), { ...guide, order: "1", ...stamp(who) }));
+  write("publish guide", ["owner", "sales"],
+    (c, who) => updateDoc(doc(db(c), "guides/draft"), { published: true, ...stamp(who, false) }));
+  write("unpublish guide without audit stamp", [],
+    (c) => updateDoc(doc(db(c), "guides/published"), { published: false }));
+  write("delete guide", ["owner", "sales"], (c) => deleteDoc(doc(db(c), "guides/published")));
+
+  const offer = { titleAr: "x", body: "تفاصيل", published: true, order: 3 };
   write("create offer", ["owner", "sales"],
-    (c, who) => setDoc(doc(db(c), `offers/new_${who}`), { titleAr: "x", body: "", published: true, order: 3, ...stamp(who) }));
+    (c, who) => setDoc(doc(db(c), `offers/new_${who}`), {
+      ...offer, imagePath: "offers/o.jpg", tripId: "trip1", validUntil: serverTimestamp(), ...stamp(who),
+    }));
+  write("create offer without audit stamp", [],
+    (c, who) => setDoc(doc(db(c), `offers/new_${who}`), offer));
+  write("create offer with text validity", [],
+    (c, who) => setDoc(doc(db(c), `offers/new_${who}`), { ...offer, validUntil: "next week", ...stamp(who) }));
+  write("create offer with non-bool published", [],
+    (c, who) => setDoc(doc(db(c), `offers/new_${who}`), { ...offer, published: "yes", ...stamp(who) }));
+  write("publish offer", ["owner", "sales"],
+    (c, who) => updateDoc(doc(db(c), "offers/draft"), { published: true, ...stamp(who, false) }));
+  write("delete offer", ["owner", "sales"], (c) => deleteDoc(doc(db(c), "offers/published")));
 });
 
 // ------------------------------------------------- settings, users, codes
@@ -339,6 +373,20 @@ describe("settings, users, authCodes, fcmTokens", () => {
     (c) => getDoc(doc(db(c), "settings/app")));
   write("update settings", ["owner"],
     (c, who) => setDoc(doc(db(c), "settings/app"), { salesWhatsapp: "+2011", ...stamp(who, false) }, { merge: true }));
+  write("save full settings", ["owner"],
+    (c, who) => setDoc(doc(db(c), "settings/app"), {
+      salesWhatsapp: "+201000000000", embassyPhone: "+966126605000", ambulancePhone: "997",
+      certificateTemplate: { titleAr: "شهادة", bodyAr: "تقبل الله" }, ...stamp(who, false),
+    }));
+  write("update settings without audit stamp", [],
+    (c) => setDoc(doc(db(c), "settings/app"), { salesWhatsapp: "+2011" }, { merge: true }));
+  write("settings with numeric phone", [],
+    (c, who) => setDoc(doc(db(c), "settings/app"), { ambulancePhone: 997, ...stamp(who, false) }, { merge: true }));
+  write("settings with text certificate", [],
+    (c, who) => setDoc(doc(db(c), "settings/app"), { certificateTemplate: "x", ...stamp(who, false) }, { merge: true }));
+  write("write another settings doc", [],
+    (c, who) => setDoc(doc(db(c), "settings/other"), { a: 1, ...stamp(who, false) }));
+  write("delete settings", [], (c) => deleteDoc(doc(db(c), "settings/app")));
   read("read own staff profile (sales1)", ["owner", "sales"], (c) => getDoc(doc(db(c), "users/sales1")));
   read("list staff", ["owner"], (c) => getDocs(collection(db(c), "users")));
   write("create staff profile", ["owner"],

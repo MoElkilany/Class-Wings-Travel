@@ -8,10 +8,15 @@ import '../features/bookings/presentation/booking_screen.dart';
 import '../features/bookings/presentation/pilgrim_screen.dart';
 import '../features/bookings/presentation/trip_bookings_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
+import '../features/content/presentation/guide_form_screen.dart';
+import '../features/content/presentation/guides_screen.dart';
+import '../features/content/presentation/offer_form_screen.dart';
+import '../features/content/presentation/offers_screen.dart';
 import '../features/finance/presentation/finance_overview_screen.dart';
 import '../features/finance/presentation/trip_finance_screen.dart';
 import '../features/payments/presentation/balances_screen.dart';
 import '../features/payments/presentation/review_queue_screen.dart';
+import '../features/settings/presentation/settings_screen.dart';
 import '../features/shell/presentation/dashboard_shell.dart';
 import '../features/staff/presentation/staff_screen.dart';
 import '../features/supervisors/presentation/supervisor_form_screen.dart';
@@ -41,6 +46,13 @@ abstract final class Routes {
   static String balances({String? tripId}) => tripId == null ? '/balances' : '/balances?trip=$tripId';
   static const finance = '/finance';
   static String tripFinance(String tripId) => '/trips/$tripId/finance';
+  static const guides = '/guides';
+  static const newGuide = '/guides/new';
+  static String guide(String id) => '/guides/$id';
+  static const offers = '/offers';
+  static const newOffer = '/offers/new';
+  static String offer(String id) => '/offers/$id';
+  static const settings = '/settings';
 }
 
 /// Re-runs the redirect whenever the session changes.
@@ -68,6 +80,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Sales never reach costs or profit (rules deny the data anyway).
       final isFinance = loc.startsWith(Routes.finance) || RegExp(r'^/trips/[^/]+/finance').hasMatch(loc);
       if (isFinance && !s.canSeeFinance) return Routes.trips;
+      if (loc == Routes.newGuide && !s.canManageContent) return Routes.guides;
+      if (loc == Routes.newOffer && !s.canManageContent) return Routes.offers;
       return null;
     },
     routes: [
@@ -154,6 +168,26 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: Routes.finance,
             pageBuilder: (_, _) => const NoTransitionPage(child: FinanceOverviewScreen()),
+          ),
+          GoRoute(
+            path: Routes.guides,
+            pageBuilder: (_, _) => const NoTransitionPage(child: GuidesScreen()),
+            routes: [
+              GoRoute(path: 'new', builder: (_, _) => const GuideFormScreen()),
+              GoRoute(path: ':id', builder: (_, state) => GuideFormScreen(guideId: state.pathParameters['id'])),
+            ],
+          ),
+          GoRoute(
+            path: Routes.offers,
+            pageBuilder: (_, _) => const NoTransitionPage(child: OffersScreen()),
+            routes: [
+              GoRoute(path: 'new', builder: (_, _) => const OfferFormScreen()),
+              GoRoute(path: ':id', builder: (_, state) => OfferFormScreen(offerId: state.pathParameters['id'])),
+            ],
+          ),
+          GoRoute(
+            path: Routes.settings,
+            pageBuilder: (_, _) => const NoTransitionPage(child: SettingsScreen()),
           ),
           GoRoute(
             path: Routes.staff,

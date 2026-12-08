@@ -35,6 +35,8 @@ abstract final class StoragePaths {
   static String tripCover(String tripId) => 'trips/$tripId/cover.jpg';
   static String supervisorPhoto(String supervisorId) =>
       'supervisors/$supervisorId.jpg';
+  /// Guide pages, PDF and cover all use the next free `{n}` (never
+  /// overwritten, so a cached copy in the app is never stale).
   static String guideFile(String guideId, int n, String ext) =>
       'guides/$guideId/$n.$ext';
   static String offerImage(String offerId) => 'offers/$offerId.jpg';

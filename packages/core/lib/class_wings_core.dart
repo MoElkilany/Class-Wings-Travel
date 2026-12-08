@@ -21,6 +21,7 @@ export 'src/theme/app_colors.dart';
 export 'src/theme/app_dimens.dart';
 export 'src/theme/app_theme.dart';
 export 'src/utils/booking_helpers.dart';
+export 'src/utils/content_helpers.dart';
 export 'src/utils/finance.dart';
 export 'src/utils/formatters.dart';
 export 'src/utils/phone_numbers.dart';

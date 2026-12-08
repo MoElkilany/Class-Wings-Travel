@@ -22,6 +22,10 @@ class StaffSession {
   bool get canReviewPayments => role == StaffRole.owner || role == StaffRole.accountant;
   bool get canDeletePayments => role == StaffRole.owner;
   bool get canSeeFinance => role == StaffRole.owner || role == StaffRole.accountant;
+  /// Guide items and offers (accountant sees them read-only).
+  bool get canManageContent => role == StaffRole.owner || role == StaffRole.sales;
+  /// `settings/app` (everyone else sees it read-only).
+  bool get canEditSettings => role == StaffRole.owner;
 }
 
 /// Auth state, re-emitting when the ID token (and so the claims) changes.

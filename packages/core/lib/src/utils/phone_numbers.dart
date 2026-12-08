@@ -28,6 +28,15 @@ abstract final class PhoneNumbers {
   static bool isEgyptian(String e164) => _egypt.hasMatch(e164);
   static bool isSaudi(String e164) => _saudi.hasMatch(e164);
 
+  /// Any dialable number (landline, short code like 997, or E.164): spaces,
+  /// dashes and brackets removed, Arabic digits made Latin, `00` → `+`.
+  /// Returns null unless it is 3–15 digits with an optional leading `+`.
+  static String? dialable(String input) {
+    var s = _toLatinDigits(input.replaceAll(RegExp(r'[\s\-()]'), ''));
+    if (s.startsWith('00')) s = '+${s.substring(2)}';
+    return RegExp(r'^\+?\d{3,15}$').hasMatch(s) ? s : null;
+  }
+
   /// Digits for wa.me links (no `+`).
   static String whatsappDigits(String e164) => e164.replaceFirst('+', '');
 

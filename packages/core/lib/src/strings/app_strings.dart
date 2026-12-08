@@ -75,6 +75,9 @@ abstract final class NavStrings {
   static const payments = 'مراجعة الدفعات';
   static const balances = 'المتأخرات';
   static const finance = 'التكاليف والأرباح';
+  static const guides = 'دليل المعتمر';
+  static const offers = 'العروض';
+  static const settings = 'الإعدادات';
 }
 
 abstract final class StaffStrings {
@@ -407,4 +410,73 @@ abstract final class FinanceStrings {
   static const trip = 'الرحلة';
   static const saved = 'التكاليف اتحفظت';
   static const loss = 'خسارة';
+}
+
+/// Shared by guide items and offers (M5).
+abstract final class ContentStrings {
+  static const published = 'منشور';
+  static const draft = 'مسودة — مش ظاهر في التطبيق';
+  static const publishLabel = 'نشر في التطبيق';
+  static const publishHint = 'لما يكون منشور بيظهر لكل الناس في التطبيق فوراً';
+  static const order = 'الترتيب (الأصغر يظهر الأول)';
+  static const orderShort = 'الترتيب';
+  static const title = 'العنوان';
+  static const image = 'الصورة';
+  static const removeImage = 'شيل الصورة';
+  static const confirmDelete = 'هيتمسح نهائياً من التطبيق ومن لوحة التحكم. تكمل؟';
+  static const imageTooBig = 'الصورة كبيرة، الحد الأقصى ١٠ ميجا';
+  static const fileTooBig = 'الملف كبير، الحد الأقصى ١٥ ميجا';
+}
+
+abstract final class GuideStrings {
+  static const title = 'دليل المعتمر';
+  static const add = 'إضافة موضوع';
+  static const edit = 'تعديل موضوع';
+  static const cover = 'صورة الغلاف';
+  static const contentType = 'نوع المحتوى';
+  static const typeImages = 'صور';
+  static const typePdf = 'ملف PDF واحد';
+  static const images = 'الصور (بالترتيب)';
+  static const addImages = 'إضافة صور';
+  static const pdf = 'ملف PDF';
+  static const choosePdf = 'اختار ملف PDF';
+  static const replacePdf = 'غيّر الملف';
+  static const openFile = 'فتح';
+  static const moveUp = 'لفوق';
+  static const moveDown = 'لتحت';
+  static const remove = 'شيل';
+  static const noFiles = 'لسه مفيش ملفات';
+  static const needFilesToPublish = 'لازم تضيف صور أو ملف PDF قبل النشر';
+  static const switchTypeWarning = 'تغيير النوع هيشيل الملفات الحالية. تكمل؟';
+  static const filesCount = 'عدد الملفات';
+}
+
+abstract final class OfferStrings {
+  static const title = 'العروض';
+  static const add = 'إضافة عرض';
+  static const edit = 'تعديل عرض';
+  static const body = 'تفاصيل العرض';
+  static const linkedTrip = 'رحلة مرتبطة';
+  static const noTrip = 'بدون رحلة';
+  static const validUntil = 'العرض سارِ لحد';
+  static const noExpiry = 'بدون تاريخ انتهاء';
+  static const clearExpiry = 'شيل التاريخ';
+  static const expired = 'انتهى';
+  static const validTill = 'لحد';
+}
+
+abstract final class SettingsStrings {
+  static const title = 'الإعدادات';
+  static const contactSection = 'التواصل';
+  static const salesWhatsapp = 'رقم واتساب المبيعات';
+  static const salesWhatsappHint = 'زرار "اسأل على واتساب" في التطبيق بيفتح الرقم ده';
+  static const emergencySection = 'أرقام الطوارئ';
+  static const embassyPhone = 'رقم السفارة / القنصلية';
+  static const ambulancePhone = 'رقم الإسعاف';
+  static const certificateSection = 'نص شهادة العمرة';
+  static const certificateTitle = 'عنوان الشهادة';
+  static const certificateBody = 'نص الشهادة';
+  static const certificateHint = 'اكتب {name} مكان اسم المعتمر و {trip} مكان اسم الرحلة';
+  static const invalidDialable = 'اكتب رقم صحيح (أرقام بس، ممكن يبدأ بـ +)';
+  static const ownerOnly = 'صاحب الشركة بس اللي يقدر يعدّل الإعدادات';
 }

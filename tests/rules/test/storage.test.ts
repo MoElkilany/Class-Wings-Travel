@@ -92,7 +92,13 @@ describe("storage: supervisors, guides, offers, unknown", () => {
   upload("upload supervisor photo", ["owner", "sales"], "supervisors/sup2.jpg");
   read("read guide file", everyone, "guides/g1/1.pdf");
   upload("upload guide pdf", ["owner", "sales"], "guides/g1/2.pdf", "application/pdf");
+  upload("upload guide image", ["owner", "sales"], "guides/g1/3.jpg");
+  upload("upload guide cover", ["owner", "sales"], "guides/g1/cover.jpg");
+  upload("upload guide video", [], "guides/g1/4.mp4", "video/mp4");
+  remove("delete guide file", ["owner", "sales"], (c) => deleteObject(ref(c.storage(), "guides/g1/1.pdf")));
   read("read offer image", everyone, "offers/o1.jpg");
   upload("upload offer image", ["owner", "sales"], "offers/o2.jpg");
+  upload("upload offer pdf", [], "offers/o3.pdf", "application/pdf");
+  remove("delete offer image", ["owner", "sales"], (c) => deleteObject(ref(c.storage(), "offers/o1.jpg")));
   upload("upload to unknown path", [], "random/file.jpg");
 });

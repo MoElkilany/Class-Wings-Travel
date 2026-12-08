@@ -148,6 +148,15 @@ Roles live in **Firebase Auth custom claims** (`role`, plus `bookingId`/`tripId`
 - UI: `/payments` (owner + accountant), `/balances?trip=`, `/finance` and `/trips/:id/finance` (owner + accountant; the router redirects sales, rules deny the data). The shared `askReason` dialog serves document and payment rejects.
 - **Not done in M4:** notifying the pilgrim when a payment is approved (part of `onPaymentWrite` in the plan) waits for FCM tokens in M7.
 
+## Content & settings (M5)
+
+- Dashboard: `/guides`, `/offers`, `/settings` (side nav for all staff). `StaffSession.canManageContent` (owner + sales) edits guides/offers; accountant sees them read-only. `canEditSettings` = owner only; others see settings read-only.
+- Rules validate shapes: guide (`titleAr` non-empty, `contentType` images|pdf, `files` list, a PDF guide holds ≤ 1 file, int `order`, bool `published`, optional string `coverPath`); offer (`titleAr`, string `body`, int `order`, bool `published`, optional string `imagePath`/`tripId`, `validUntil` timestamp or absent); settings (string phones, map `certificateTemplate`). Anything except `settings/app` under `settings` is denied; nobody deletes `settings/app`.
+- Docs store Storage **paths**, not URLs (`coverPath`, `files`, `imagePath`); the dashboard resolves them through `storageUrlProvider` (core providers). Guide pages, PDF and cover all use `guides/{id}/{n}.{ext}` with the next free `n` (`ContentHelpers.nextGuideFileIndex`), so files are never overwritten; files dropped by an edit or a delete are removed afterwards (best effort). Offer image stays at `offers/{id}.jpg` (overwritten on change).
+- Guide/offer files are public-read in Storage even while the doc is a draft (plan section 2); the doc itself is public only when `published == true`.
+- A guide can't be published without files (dashboard check). Offers link only to published trips (guests can't read drafts). `validUntil` is a calendar day; `Offer.isExpired/isLive` (core) treat it as valid through the end of that day — the app (M6) should show only `isLive` offers. Lists sort by `order`, then title (`ContentHelpers.compareGuides/compareOffers`). Composite indexes `published + order` exist for the app's published queries.
+- Settings: sales WhatsApp is an Egyptian mobile (E.164); embassy/ambulance accept any dialable number (`PhoneNumbers.dialable`, e.g. `997`). Certificate text may use `{name}` and `{trip}` placeholders (to be filled in M9).
+
 ## Working agreement
 
 - Work one milestone (from `IMPLEMENTATION_PLAN.md`) at a time. At the start, restate the milestone's tasks; at the end, check every acceptance criterion and list anything left.

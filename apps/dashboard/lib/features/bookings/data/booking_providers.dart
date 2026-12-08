@@ -2,7 +2,6 @@ import 'package:class_wings_core/class_wings_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
-import '../../../core/storage_upload.dart';
 
 /// Bookings of one trip, by payer name.
 final tripBookingsProvider = StreamProvider.family<List<Booking>, String>((ref, tripId) {
@@ -36,11 +35,6 @@ final pilgrimDocumentsProvider =
 
 final documentTypesProvider = StreamProvider<List<DocumentType>>(
   (ref) => ref.watch(documentTypeRepositoryProvider).watchOrdered(),
-);
-
-/// Download URL of a private Storage file (pilgrim photo).
-final storageUrlProvider = FutureProvider.family<String, String>(
-  (ref, path) => downloadUrl(ref.watch(storageProvider), path),
 );
 
 /// Default required documents for a new pilgrim (staff adjust per pilgrim).

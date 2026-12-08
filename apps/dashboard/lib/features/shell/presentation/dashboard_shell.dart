@@ -32,6 +32,9 @@ class DashboardShell extends ConsumerWidget {
       _NavItem(NavStrings.balances, CupertinoIcons.money_dollar_circle, Routes.balances()),
       if (session?.canSeeFinance ?? false)
         const _NavItem(NavStrings.finance, CupertinoIcons.chart_bar_alt_fill, Routes.finance),
+      const _NavItem(NavStrings.guides, CupertinoIcons.book, Routes.guides),
+      const _NavItem(NavStrings.offers, CupertinoIcons.tag, Routes.offers),
+      const _NavItem(NavStrings.settings, CupertinoIcons.settings, Routes.settings),
       if (session?.canManageStaff ?? false)
         const _NavItem(NavStrings.staff, CupertinoIcons.person_crop_circle_badge_checkmark, Routes.staff),
     ];

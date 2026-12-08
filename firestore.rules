@@ -242,24 +242,55 @@ service cloud.firestore {
     }
 
     // ---------- guides + offers (public when published) ----------
+    function optString(field) {
+      return !incoming().keys().hasAny([field]) || incoming()[field] == null || incoming()[field] is string;
+    }
+    function validGuide() {
+      return incoming().titleAr is string && incoming().titleAr.size() > 0
+          && incoming().contentType in ['images', 'pdf']
+          && incoming().files is list
+          && (incoming().contentType == 'images' || incoming().files.size() <= 1)
+          && incoming().order is int
+          && incoming().published is bool
+          && optString('coverPath');
+    }
+    function validOffer() {
+      return incoming().titleAr is string && incoming().titleAr.size() > 0
+          && incoming().body is string
+          && incoming().order is int
+          && incoming().published is bool
+          && optString('imagePath')
+          && optString('tripId')
+          && (!incoming().keys().hasAny(['validUntil']) || incoming().validUntil == null
+              || incoming().validUntil is timestamp);
+    }
+
     match /guides/{guideId} {
       allow read: if isStaff() || resource.data.published == true;
-      allow create: if (isOwner() || isSales()) && createStamped();
-      allow update: if (isOwner() || isSales()) && stamped();
+      allow create: if (isOwner() || isSales()) && validGuide() && createStamped();
+      allow update: if (isOwner() || isSales()) && validGuide() && stamped();
       allow delete: if isOwner() || isSales();
     }
 
     match /offers/{offerId} {
       allow read: if isStaff() || resource.data.published == true;
-      allow create: if (isOwner() || isSales()) && createStamped();
-      allow update: if (isOwner() || isSales()) && stamped();
+      allow create: if (isOwner() || isSales()) && validOffer() && createStamped();
+      allow update: if (isOwner() || isSales()) && validOffer() && stamped();
       allow delete: if isOwner() || isSales();
     }
 
     // ---------- settings ----------
+    function validSettings() {
+      return optString('salesWhatsapp')
+          && optString('embassyPhone')
+          && optString('ambulancePhone')
+          && (!incoming().keys().hasAny(['certificateTemplate'])
+              || incoming().certificateTemplate is map);
+    }
+
     match /settings/app {
       allow read: if true;
-      allow write: if isOwner() && stamped();
+      allow write: if isOwner() && validSettings() && stamped();
     }
 
     // ---------- users (staff profiles; created by createStaffUser) ----------

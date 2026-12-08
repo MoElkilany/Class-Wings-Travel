@@ -27,3 +27,12 @@ final accessCodeStatusRepositoryProvider =
     Provider((ref) => AccessCodeStatusRepository(ref.watch(firestoreProvider)));
 final tripFinanceRepositoryProvider =
     Provider((ref) => TripFinanceRepository(ref.watch(firestoreProvider)));
+final guideRepositoryProvider = Provider((ref) => GuideRepository(ref.watch(firestoreProvider)));
+final offerRepositoryProvider = Provider((ref) => OfferRepository(ref.watch(firestoreProvider)));
+final settingsRepositoryProvider = Provider((ref) => SettingsRepository(ref.watch(firestoreProvider)));
+
+/// Download URL for a Storage path (public content files and private ones
+/// alike; rules decide). Cached per path for the session.
+final storageUrlProvider = FutureProvider.family<String, String>(
+  (ref, path) => ref.watch(storageProvider).ref(path).getDownloadURL(),
+);

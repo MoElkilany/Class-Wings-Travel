@@ -24,6 +24,9 @@ class PickedFile {
 /// Upload size cap for documents (mirrors storage.rules `docUpload`).
 const maxDocumentBytes = 15 * 1024 * 1024;
 
+/// Upload size cap for images (mirrors storage.rules `imageUpload`).
+const maxImageBytes = 10 * 1024 * 1024;
+
 const _imageExtensions = ['jpg', 'jpeg', 'png', 'webp'];
 
 String _contentType(String ext) => switch (ext) {
@@ -41,6 +44,20 @@ Future<PickedFile?> pickImage() async {
   final bytes = await file.readAsBytes();
   final ext = (file.extension ?? 'jpg').toLowerCase();
   return PickedFile(bytes: bytes, contentType: _contentType(ext), name: file.name);
+}
+
+/// Lets staff choose several images at once (guide pages).
+Future<List<PickedFile>> pickImages() async {
+  final files = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: _imageExtensions);
+  return [
+    for (final f in files)
+      if (_imageExtensions.contains((f.extension ?? '').toLowerCase()))
+        PickedFile(
+          bytes: await f.readAsBytes(),
+          contentType: _contentType(f.extension!.toLowerCase()),
+          name: f.name,
+        ),
+  ];
 }
 
 /// Lets staff choose a document: images and/or PDF, per the document type.
@@ -68,3 +85,13 @@ Future<void> uploadPrivateFile(FirebaseStorage storage, String path, PickedFile 
 
 Future<String> downloadUrl(FirebaseStorage storage, String path) =>
     storage.ref(path).getDownloadURL();
+
+/// Deletes [path], ignoring a file that is already gone (cleanup after an
+/// edit removed it; the Firestore doc is the source of truth).
+Future<void> deleteFileQuietly(FirebaseStorage storage, String path) async {
+  try {
+    await storage.ref(path).delete();
+  } on FirebaseException catch (e) {
+    if (e.code != 'object-not-found') rethrow;
+  }
+}
