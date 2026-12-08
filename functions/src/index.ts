@@ -7,4 +7,4 @@ setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
 
 initializeApp();
 
-// Functions are added from M1 onwards (see IMPLEMENTATION_PLAN.md, section 4).
+export { createStaffUser, setStaffActive } from "./staff/index.js";

@@ -12,13 +12,16 @@
     "lint": "tsc --noEmit",
     "serve": "npm run build && firebase emulators:start --only functions",
     "deploy": "firebase deploy --only functions",
-    "logs": "firebase functions:log"
+    "logs": "firebase functions:log",
+    "test:run": "node --test --test-concurrency=1 --test-reporter=spec \"test/**/*.test.ts\"",
+    "test": "../scripts/test-functions.sh"
   },
   "dependencies": {
     "firebase-admin": "^14.5.1",
     "firebase-functions": "^7.4.0"
   },
   "devDependencies": {
+    "firebase": "^13.4.0",
     "typescript": "^5.9.3"
   }
 }

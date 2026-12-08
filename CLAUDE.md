@@ -51,7 +51,7 @@ Dart packages form a **pub workspace** (root `pubspec.yaml`); run `flutter pub g
 ## Tech choices
 
 - Flutter stable, Dart 3, null safety.
-- State: `flutter_riverpod` (with code generation). Routing: `go_router`.
+- State: `flutter_riverpod` 3, **without code generation** (riverpod_generator can't resolve alongside freezed 3 + Flutter's pinned `meta`; use plain `Provider`/`FutureProvider`/`Notifier`). Routing: `go_router`.
 - Models: `freezed` + `json_serializable` in `packages/core`; one source of truth for both apps.
 - Architecture: feature-first folders; each feature has `data/` (repositories), `domain/` (models/use cases if needed), `presentation/` (screens, widgets, providers). Keep it pragmatic — no empty layers.
 - Firebase packages: `firebase_core`, `firebase_auth`, `cloud_firestore`, `firebase_storage`, `cloud_functions`, `firebase_messaging`, `firebase_remote_config`.
@@ -117,6 +117,15 @@ Roles live in **Firebase Auth custom claims** (`role`, plus `bookingId`/`tripId`
 - Rules choices beyond the matrix: deleting trips, bookings and payments is owner-only; sales may edit a payment only while it is pending; accountant may change only status/review fields and must give a reason to reject; a pilgrim may re-upload a document unless it is accepted; supervisors cannot edit their own profile; guides/offers are public only when `published == true`; draft trips are staff-only.
 - Rules tests: `tests/rules` — table-driven, every case checks all 7 personas (guest, owner, accountant, sales, assigned supervisor, unassigned supervisor, pilgrim). Run with `./scripts/test-rules.sh`.
 - `authCodes` has no Dart model (functions-only); it gets a TypeScript type with the functions in M3.
+
+## Dashboard decisions (M2)
+
+- Staff accounts are created only through the `createStaffUser` / `setStaffActive` callable functions (owner-only). The **first owner** in production must be bootstrapped by hand (create the user, set `role: owner` claim, write `users/{uid}`).
+- Dates on the dashboard use Material's `CalendarDatePicker` in a dialog (mouse-friendly); times are typed as `HH:MM`. Cupertino wheels stay in the mobile app.
+- Session/role comes from ID-token claims (`idTokenChanges`); `StaffSession` exposes `canEditTrips`, `canManageSupervisors`, `canManageStaff`, `canSeeFinance`. Accountant sees trips read-only.
+- `firebase_options.dart` in both apps was trimmed to the platforms each app ships (mobile: android/ios; dashboard: web).
+- Functions tests: `./scripts/test-functions.sh` (runs against the emulators). Seed data: `./scripts/seed.sh` (staff logins `owner@ / accountant@ / sales@classwings.test`, emulator only).
+- Deploy note (M10): Flutter web loads Storage images via `Image.network`, so the bucket needs a CORS config allowing the dashboard origin.
 
 ## Working agreement
 

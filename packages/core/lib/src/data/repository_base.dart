@@ -36,8 +36,11 @@ class CollectionRepository<T> {
 
   Stream<List<T>> watchAll() => watchQuery(ref);
 
-  /// Writes [value] with the audit stamp for [uid] (`updatedBy`/`updatedAt`,
-  /// plus `createdBy`/`createdAt` when [isNew]). Returns the doc id.
+  /// Writes the whole of [value] with the audit stamp for [uid]
+  /// (`updatedBy`/`updatedAt`, plus `createdBy`/`createdAt` when [isNew]).
+  /// Edits replace the doc, so removed fields really go away. Models with
+  /// server-owned fields (Booking.paid/remaining) must use [update] instead.
+  /// Returns the doc id.
   Future<String> save(
     T value, {
     String? id,
@@ -49,7 +52,7 @@ class CollectionRepository<T> {
       ..._toJson(value),
       ...auditStamp(uid, isNew: isNew),
     };
-    await _raw.doc(docId).set(data, SetOptions(merge: !isNew));
+    await _raw.doc(docId).set(data);
     return docId;
   }
 
