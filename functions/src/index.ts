@@ -9,4 +9,5 @@ initializeApp();
 
 export { createStaffUser, setStaffActive } from "./staff/index.js";
 export { issueAccessCode, revokeAccessCode } from "./access/index.js";
+export { loginWithAccessCode } from "./access/login.js";
 export { onBookingWrite, onPaymentWrite } from "./payments/index.js";

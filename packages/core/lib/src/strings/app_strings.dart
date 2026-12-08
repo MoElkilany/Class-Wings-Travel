@@ -480,3 +480,114 @@ abstract final class SettingsStrings {
   static const invalidDialable = 'اكتب رقم صحيح (أرقام بس، ممكن يبدأ بـ +)';
   static const ownerOnly = 'صاحب الشركة بس اللي يقدر يعدّل الإعدادات';
 }
+
+// ---------------------------------------------------------------- mobile app
+
+/// Mobile tab bars (CLAUDE.md: guest, pilgrim and supervisor tabs).
+abstract final class MobileTabStrings {
+  // Guest
+  static const trips = 'الرحلات';
+  static const offers = 'العروض';
+  static const guide = 'دليلك';
+  static const login = 'دخول';
+  // Pilgrim
+  static const home = 'الرئيسية';
+  static const myTrip = 'رحلتي';
+  static const myDocuments = 'أوراقي';
+  static const account = 'حسابي';
+  // Supervisor
+  static const gatherings = 'التجمعات';
+  static const group = 'الفوج';
+  static const trip = 'الرحلة';
+}
+
+abstract final class GuestStrings {
+  static const tripsTitle = 'رحلاتنا';
+  static const noTrips = 'مفيش رحلات متاحة دلوقتي. كلّمنا على واتساب ونبلغك بأول رحلة.';
+  static const noOffers = 'مفيش عروض دلوقتي';
+  static const noGuides = 'الدليل لسه بيتجهز';
+  static const loadFailed = 'مقدرناش نحمّل البيانات. اتأكد من الإنترنت وحاول تاني.';
+  static const retry = 'حاول تاني';
+  static const tripDetails = 'تفاصيل الرحلة';
+  static const pricesTitle = 'الأسعار للفرد';
+  static const startsFrom = 'تبدأ من';
+  static const perPerson = 'للفرد';
+  static const quadRoom = 'غرفة رباعية';
+  static const tripleRoom = 'غرفة ثلاثية';
+  static const doubleRoom = 'غرفة ثنائية';
+  static const travel = 'السفر';
+  static const returnDate = 'العودة';
+  static const flightsTitle = 'الطيران';
+  static const hotelsTitle = 'الفنادق';
+  static const programTitle = 'برنامج الرحلة';
+  static const nights = 'ليالي';
+  static const nightsLabel = 'عدد الليالي';
+  static const duration = 'المدة';
+  static const days = 'يوم';
+  static const outbound = 'الذهاب';
+  static const returnFlight = 'العودة';
+  static const askWhatsapp = 'استفسر على WhatsApp';
+  static const askWhatsappGeneral = 'اسألنا على WhatsApp';
+  static const whatsappUnavailable = 'رقم الواتساب مش متاح دلوقتي، حاول بعد شوية.';
+  static const whatsappFailed = 'مقدرناش نفتح واتساب. اتأكد إنه متسطب على الموبايل.';
+  static const viewTrip = 'تفاصيل الرحلة';
+  static const offerValidUntil = 'العرض سارِ لحد';
+  static const openGuide = 'افتح';
+  static const guidePages = 'صفحة';
+  static const fileFailed = 'مقدرناش نفتح الملف. اتأكد من الإنترنت وحاول تاني.';
+  static const haveBooking = 'حاجز معانا؟';
+  static const loginHint = 'ادخل برقم موبايلك وكود الدخول اللي بعتناه لك عشان تشوف حجزك ورحلتك.';
+
+  /// Prefilled WhatsApp text for a trip inquiry.
+  static String whatsappTripMessage(String tripName) =>
+      'السلام عليكم، عايز أستفسر عن رحلة "$tripName".';
+
+  /// Prefilled WhatsApp text for an offer inquiry.
+  static String whatsappOfferMessage(String offerTitle) =>
+      'السلام عليكم، عايز أستفسر عن عرض "$offerTitle".';
+
+  static const whatsappGeneralMessage = 'السلام عليكم، عايز أستفسر عن رحلات العمرة.';
+}
+
+abstract final class LoginStrings {
+  static const title = 'تسجيل الدخول';
+  static const intro = 'اكتب رقم الموبايل اللي حجزت بيه والكود اللي وصلك من الشركة على واتساب.';
+  static const phone = 'رقم الموبايل';
+  static const phoneHint = '01xxxxxxxxx';
+  static const code = 'كود الدخول';
+  static const codeHint = 'مثلاً: ABC234';
+  static const submit = 'دخول';
+  static const signingIn = 'جاري الدخول…';
+  static const noCode = 'معندكش كود؟ كلّمنا على WhatsApp';
+  static const invalidPhone = 'اكتب رقم موبايل صحيح، مثلاً 01012345678';
+  static const invalidCode = 'الكود ٦ حروف وأرقام، اكتبه زي ما وصلك بالظبط';
+  static const wrongCode = 'رقم الموبايل أو الكود غلط. راجعهم وحاول تاني.';
+  static String attemptsLeft(int n) => n == 1
+      ? 'فاضل لك محاولة واحدة، وبعدها الدخول هيتقفل ربع ساعة.'
+      : 'فاضل لك $n محاولات.';
+  static String locked(int minutes) =>
+      'محاولات غلط كتير. الدخول مقفول لمدة $minutes دقيقة، حاول تاني بعدها أو كلّم الشركة.';
+  static const revoked = 'الكود ده اتلغى. اطلب كود جديد من الشركة.';
+  static const inactive = 'الحساب ده متوقف. كلّم الشركة.';
+  static const offline = 'مفيش إنترنت. اتأكد من الاتصال وحاول تاني.';
+  static const failed = 'حصلت مشكلة في الدخول، حاول تاني.';
+  static const logout = 'تسجيل الخروج';
+  static const confirmLogout = 'هتخرج من حسابك. تقدر تدخل تاني بنفس الرقم والكود. تكمل؟';
+}
+
+/// Placeholder homes until the pilgrim (M7) and supervisor (M8) modes land.
+abstract final class ModeStrings {
+  static const pilgrimWelcome = 'أهلاً بيك يا ضيف الرحمن';
+  static const supervisorWelcome = 'أهلاً بيك يا مشرفنا';
+  static const comingSoon = 'الشاشة دي هتكون جاهزة قريباً.';
+}
+
+abstract final class UpdateStrings {
+  static const title = 'تحديث مطلوب';
+  static const optionalTitle = 'في تحديث جديد';
+  static const defaultMessage = 'في نسخة جديدة من التطبيق، حدّثه عشان تستمتع بكل المميزات.';
+  static const update = 'حدّث التطبيق';
+  static const later = 'بعدين';
+  static const storeMissing = 'دوّر على "كلاس وينجز" في المتجر وحدّث التطبيق.';
+  static const currentVersion = 'نسختك الحالية';
+}

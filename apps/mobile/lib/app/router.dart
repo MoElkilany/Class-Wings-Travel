@@ -1,14 +1,142 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../features/home/presentation/home_screen.dart';
+import '../core/session.dart';
+import '../features/auth/login_screen.dart';
+import '../features/guest/presentation/guide_screens.dart';
+import '../features/guest/presentation/offers_screen.dart';
+import '../features/guest/presentation/trip_details_screen.dart';
+import '../features/guest/presentation/trips_screen.dart';
+import '../features/shell/mode_placeholders.dart';
+import '../features/shell/tab_shell.dart';
+import '../features/startup/splash_screen.dart';
+import '../features/update/update_checker.dart';
+import '../features/update/update_screen.dart';
+import '../features/update/version_policy.dart';
+import 'routes.dart';
+
+/// Re-runs the redirect when the update check or the session changes.
+class _RouterRefresh extends ChangeNotifier {
+  _RouterRefresh(Ref ref) {
+    ref.listen(startupProvider, (_, _) => notifyListeners());
+    ref.listen(sessionProvider, (_, _) => notifyListeners());
+  }
+}
+
+/// Where the redirect sends [location], given the startup check and session.
+/// Splash until both are known → blocking update screen if required → the
+/// session's mode (guest / pilgrim / supervisor), never another mode's pages.
+String? redirectFor(String location, AsyncValue<UpdateDecision> startup, AsyncValue<MobileSession> session) {
+  if (!startup.hasValue || (!session.hasValue && !session.hasError)) {
+    return location == Routes.splash ? null : Routes.splash;
+  }
+  if (startup.requireValue.level == UpdateLevel.required) {
+    return location == Routes.update ? null : Routes.update;
+  }
+  final s = session.value ?? MobileSession.guest;
+  final (area, home) = switch (s.role) {
+    MobileRole.guest => (Routes.guest, Routes.guestTrips),
+    MobileRole.pilgrim => (Routes.pilgrim, Routes.pilgrimHome),
+    MobileRole.supervisor => (Routes.supervisor, Routes.supervisorHome),
+  };
+  return location == area || location.startsWith('$area/') ? null : home;
+}
+
+GoRoute _guideRoutes(String base) => GoRoute(
+  path: base,
+  builder: (_, _) => GuideListScreen(basePath: base),
+  routes: [
+    GoRoute(
+      path: ':id',
+      builder: (_, state) => GuideScreen(guideId: state.pathParameters['id']!),
+    ),
+  ],
+);
+
+StatefulShellBranch _branch(GoRoute route) => StatefulShellBranch(routes: [route]);
+
+GoRoute _placeholder(String path, TabItem tab) => GoRoute(
+  path: path,
+  builder: (_, _) => ModePlaceholderScreen(title: tab.label, icon: tab.icon),
+);
+
+GoRoute _account(String path) => GoRoute(path: path, builder: (_, _) => const AccountPlaceholderScreen());
 
 final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = _RouterRefresh(ref);
   final router = GoRouter(
+    initialLocation: Routes.splash,
+    refreshListenable: refresh,
+    redirect: (context, state) =>
+        redirectFor(state.matchedLocation, ref.read(startupProvider), ref.read(sessionProvider)),
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+      GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(path: Routes.update, builder: (_, _) => const UpdateScreen()),
+      GoRoute(path: Routes.guest, redirect: (_, _) => Routes.guestTrips),
+      GoRoute(path: Routes.pilgrim, redirect: (_, _) => Routes.pilgrimHome),
+      GoRoute(path: Routes.supervisor, redirect: (_, _) => Routes.supervisorHome),
+
+      // ---- guest ----
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => TabShell(shell: shell, items: ModeTabs.guest),
+        branches: [
+          _branch(
+            GoRoute(
+              path: Routes.guestTrips,
+              builder: (_, _) => const TripsScreen(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (_, state) => TripDetailsScreen(tripId: state.pathParameters['id']!),
+                ),
+              ],
+            ),
+          ),
+          _branch(
+            GoRoute(
+              path: Routes.guestOffers,
+              builder: (_, _) => const OffersScreen(),
+              routes: [
+                GoRoute(
+                  path: 'trip/:id',
+                  builder: (_, state) => TripDetailsScreen(tripId: state.pathParameters['id']!),
+                ),
+              ],
+            ),
+          ),
+          _branch(_guideRoutes(Routes.guestGuide)),
+          _branch(GoRoute(path: Routes.guestLogin, builder: (_, _) => const LoginScreen())),
+        ],
+      ),
+
+      // ---- pilgrim (placeholders until M7; the guide already works) ----
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => TabShell(shell: shell, items: ModeTabs.pilgrim),
+        branches: [
+          _branch(_placeholder(Routes.pilgrimHome, ModeTabs.pilgrim[0])),
+          _branch(_placeholder(Routes.pilgrimTrip, ModeTabs.pilgrim[1])),
+          _branch(_placeholder(Routes.pilgrimDocuments, ModeTabs.pilgrim[2])),
+          _branch(_guideRoutes(Routes.pilgrimGuide)),
+          _branch(_account(Routes.pilgrimAccount)),
+        ],
+      ),
+
+      // ---- supervisor (placeholders until M8) ----
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => TabShell(shell: shell, items: ModeTabs.supervisor),
+        branches: [
+          _branch(_placeholder(Routes.supervisorGatherings, ModeTabs.supervisor[0])),
+          _branch(_placeholder(Routes.supervisorGroup, ModeTabs.supervisor[1])),
+          _branch(_placeholder(Routes.supervisorTrip, ModeTabs.supervisor[2])),
+          _branch(_account(Routes.supervisorAccount)),
+        ],
+      ),
     ],
   );
-  ref.onDispose(router.dispose);
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
   return router;
 });

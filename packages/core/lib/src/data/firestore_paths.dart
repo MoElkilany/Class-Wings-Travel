@@ -41,3 +41,12 @@ abstract final class StoragePaths {
       'guides/$guideId/$n.$ext';
   static String offerImage(String offerId) => 'offers/$offerId.jpg';
 }
+
+/// FCM topics (IMPLEMENTATION_PLAN.md section 1, fcmTokens).
+abstract final class PushTopics {
+  /// Everyone, guests included.
+  static const offers = 'offers';
+
+  /// Pilgrims and supervisors of one trip.
+  static String trip(String tripId) => 'trip_$tripId';
+}
