@@ -8,3 +8,4 @@ setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
 initializeApp();
 
 export { createStaffUser, setStaffActive } from "./staff/index.js";
+export { issueAccessCode, revokeAccessCode } from "./access/index.js";

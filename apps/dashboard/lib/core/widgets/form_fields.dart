@@ -205,10 +205,15 @@ class DateField extends StatelessWidget {
     this.withTime = false,
     this.enabled = true,
     this.error,
+    this.firstDate,
+    this.lastDate,
   });
 
   final String label;
   final DateTime? value;
+  /// Calendar range; defaults to 5 years either side of today.
+  final DateTime? firstDate;
+  final DateTime? lastDate;
   final ValueChanged<DateTime> onChanged;
   final bool withTime;
   final bool enabled;
@@ -218,7 +223,12 @@ class DateField extends StatelessWidget {
     final picked = await showCupertinoDialog<DateTime>(
       context: context,
       barrierDismissible: true,
-      builder: (ctx) => _DatePickerDialog(initial: value ?? DateTime.now(), withTime: withTime),
+      builder: (ctx) => _DatePickerDialog(
+        initial: value ?? DateTime.now(),
+        withTime: withTime,
+        firstDate: firstDate,
+        lastDate: lastDate,
+      ),
     );
     if (picked != null) onChanged(picked);
   }
@@ -273,17 +283,23 @@ abstract final class Validators {
 }
 
 class _DatePickerDialog extends StatefulWidget {
-  const _DatePickerDialog({required this.initial, required this.withTime});
+  const _DatePickerDialog({required this.initial, required this.withTime, this.firstDate, this.lastDate});
 
   final DateTime initial;
   final bool withTime;
+  final DateTime? firstDate;
+  final DateTime? lastDate;
 
   @override
   State<_DatePickerDialog> createState() => _DatePickerDialogState();
 }
 
 class _DatePickerDialogState extends State<_DatePickerDialog> {
-  late DateTime _date = widget.initial;
+  late final DateTime _first = widget.firstDate ?? DateTime(DateTime.now().year - 5);
+  late final DateTime _last = widget.lastDate ?? DateTime(DateTime.now().year + 5, 12, 31);
+  late DateTime _date = widget.initial.isBefore(_first)
+      ? _first
+      : (widget.initial.isAfter(_last) ? _last : widget.initial);
   late final _time = TextEditingController(
     text: '${widget.initial.hour.toString().padLeft(2, '0')}:'
         '${widget.initial.minute.toString().padLeft(2, '0')}',
@@ -313,7 +329,6 @@ class _DatePickerDialogState extends State<_DatePickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
     return Center(
       child: Material(
         color: AppColors.surface,
@@ -328,8 +343,8 @@ class _DatePickerDialogState extends State<_DatePickerDialog> {
               children: [
                 CalendarDatePicker(
                   initialDate: _date,
-                  firstDate: DateTime(now.year - 5),
-                  lastDate: DateTime(now.year + 5, 12, 31),
+                  firstDate: _first,
+                  lastDate: _last,
                   onDateChanged: (d) => _date = d,
                 ),
                 if (widget.withTime)

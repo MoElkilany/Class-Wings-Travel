@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../models/access_code.dart';
 import '../models/booking.dart';
 import '../models/content.dart';
 import '../models/enums.dart';
@@ -77,6 +78,50 @@ class BookingRepository extends CollectionRepository<Booking> {
   Stream<List<Booking>> watchByTrip(String tripId) =>
       watchQuery(ref.where('tripId', isEqualTo: tripId));
 
+  /// Creates the booking and its pilgrims in one batch (all or nothing),
+  /// each with the audit stamp. Pilgrim ids are filled into
+  /// `booking.pilgrimIds`. Returns the new booking id.
+  Future<String> createWithPilgrims(
+    Booking booking,
+    List<Pilgrim> pilgrims, {
+    required String uid,
+  }) async {
+    final bookingRef = _bookings.doc();
+    final pilgrimsCol = _db.collection(FirestorePaths.pilgrims);
+    final pilgrimRefs = [for (final _ in pilgrims) pilgrimsCol.doc()];
+    final batch = _db.batch();
+    batch.set(bookingRef, {
+      ...booking.copyWith(pilgrimIds: [for (final r in pilgrimRefs) r.id]).toJson(),
+      ...auditStamp(uid, isNew: true),
+    });
+    for (var i = 0; i < pilgrims.length; i++) {
+      batch.set(pilgrimRefs[i], {
+        ...pilgrims[i].copyWith(bookingId: bookingRef.id, tripId: booking.tripId).toJson(),
+        ...auditStamp(uid, isNew: true),
+      });
+    }
+    await batch.commit();
+    return bookingRef.id;
+  }
+
+  /// Adds one pilgrim to an existing booking (pilgrim doc + `pilgrimIds`).
+  Future<String> addPilgrim(String bookingId, Pilgrim pilgrim, {required String uid}) async {
+    final pilgrimRef = _db.collection(FirestorePaths.pilgrims).doc();
+    final batch = _db.batch();
+    batch.set(pilgrimRef, {
+      ...pilgrim.copyWith(bookingId: bookingId).toJson(),
+      ...auditStamp(uid, isNew: true),
+    });
+    batch.update(_bookings.doc(bookingId), {
+      'pilgrimIds': FieldValue.arrayUnion([pilgrimRef.id]),
+      ...auditStamp(uid),
+    });
+    await batch.commit();
+    return pilgrimRef.id;
+  }
+
+  CollectionReference<Map<String, dynamic>> get _bookings => _db.collection(FirestorePaths.bookings);
+
   CollectionRepository<Payment> payments(String bookingId) =>
       CollectionRepository<Payment>(
         collection: _db
@@ -137,6 +182,19 @@ class DocumentTypeRepository extends CollectionRepository<DocumentType> {
         );
 
   Stream<List<DocumentType>> watchOrdered() => watchQuery(ref.orderBy('order'));
+}
+
+/// Read-only view of access-code state (functions write it).
+class AccessCodeStatusRepository extends CollectionRepository<AccessCodeStatus> {
+  AccessCodeStatusRepository(FirebaseFirestore db)
+      : super(
+          collection: db.collection(FirestorePaths.accessCodeStatus),
+          fromJson: AccessCodeStatus.fromJson,
+          toJson: (s) => s.toJson(),
+        );
+
+  Stream<AccessCodeStatus?> watchFor(AccessSubjectType type, String subjectId) =>
+      watch(AccessCodeStatus.docId(type, subjectId));
 }
 
 /// Gatherings, attendance, milestones and photos under one trip.

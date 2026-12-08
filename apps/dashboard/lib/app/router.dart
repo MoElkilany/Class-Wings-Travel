@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/session.dart';
+import '../features/bookings/presentation/booking_form_screen.dart';
+import '../features/bookings/presentation/booking_screen.dart';
+import '../features/bookings/presentation/pilgrim_screen.dart';
+import '../features/bookings/presentation/trip_bookings_screen.dart';
 import '../features/auth/presentation/login_screen.dart';
 import '../features/shell/presentation/dashboard_shell.dart';
 import '../features/staff/presentation/staff_screen.dart';
@@ -16,6 +20,15 @@ abstract final class Routes {
   static const trips = '/trips';
   static const newTrip = '/trips/new';
   static String trip(String id) => '/trips/$id';
+  static String tripBookings(String tripId) => '/trips/$tripId/bookings';
+  static String newBooking(String tripId) => '/trips/$tripId/bookings/new';
+  static String booking(String tripId, String bookingId) => '/trips/$tripId/bookings/$bookingId';
+  static String editBooking(String tripId, String bookingId) =>
+      '/trips/$tripId/bookings/$bookingId/edit';
+  static String newPilgrim(String tripId, String bookingId) =>
+      '/trips/$tripId/bookings/$bookingId/pilgrims/new';
+  static String pilgrim(String tripId, String bookingId, String pilgrimId) =>
+      '/trips/$tripId/bookings/$bookingId/pilgrims/$pilgrimId';
   static const supervisors = '/supervisors';
   static const newSupervisor = '/supervisors/new';
   static String supervisor(String id) => '/supervisors/$id';
@@ -60,6 +73,45 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: ':id',
                 builder: (_, state) => TripFormScreen(tripId: state.pathParameters['id']),
+                routes: [
+                  GoRoute(
+                    path: 'bookings',
+                    builder: (_, state) => TripBookingsScreen(tripId: state.pathParameters['id']!),
+                    routes: [
+                      GoRoute(
+                        path: 'new',
+                        builder: (_, state) => BookingFormScreen(tripId: state.pathParameters['id']!),
+                      ),
+                      GoRoute(
+                        path: ':bookingId',
+                        builder: (_, state) => BookingScreen(
+                          tripId: state.pathParameters['id']!,
+                          bookingId: state.pathParameters['bookingId']!,
+                        ),
+                        routes: [
+                          GoRoute(
+                            path: 'edit',
+                            builder: (_, state) => BookingFormScreen(
+                              tripId: state.pathParameters['id']!,
+                              bookingId: state.pathParameters['bookingId'],
+                            ),
+                          ),
+                          GoRoute(
+                            path: 'pilgrims/:pilgrimId',
+                            builder: (_, state) {
+                              final pilgrimId = state.pathParameters['pilgrimId']!;
+                              return PilgrimScreen(
+                                tripId: state.pathParameters['id']!,
+                                bookingId: state.pathParameters['bookingId']!,
+                                pilgrimId: pilgrimId == 'new' ? null : pilgrimId,
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),

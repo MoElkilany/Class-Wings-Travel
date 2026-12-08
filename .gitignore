@@ -18,6 +18,7 @@ npm-debug.log*
 .firebase/
 *-debug.log
 .emulator-data/
+.firebase.offset.json
 .runtimeconfig.json
 functions/.env.local
 

@@ -20,6 +20,7 @@ abstract final class FirestorePaths {
   static const users = 'users';
   static const fcmTokens = 'fcmTokens';
   static const tokens = 'tokens';
+  static const accessCodeStatus = 'accessCodeStatus';
 }
 
 /// Storage paths (see IMPLEMENTATION_PLAN.md section 2).

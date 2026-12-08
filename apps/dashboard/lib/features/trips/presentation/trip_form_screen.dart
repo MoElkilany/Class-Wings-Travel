@@ -193,6 +193,13 @@ class _TripFormState extends ConsumerState<TripForm> {
           ),
           actions: [
             if (t != null) TripStatusBadge(status: t!.status),
+            if (t != null)
+              AppButton(
+                label: BookingStrings.bookings,
+                icon: CupertinoIcons.person_2,
+                kind: ButtonKind.secondary,
+                onPressed: () => context.go(Routes.tripBookings(t!.id)),
+              ),
             if (!canEdit)
               const StatusBadge(icon: CupertinoIcons.eye, label: CommonStrings.readOnly, color: AppColors.textSecondary),
             if (canEdit && t != null) ..._statusActions(),

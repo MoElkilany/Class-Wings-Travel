@@ -4,6 +4,7 @@ import 'package:class_wings_dashboard/features/supervisors/data/supervisor_provi
 import 'package:class_wings_dashboard/features/trips/data/trip_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -39,7 +40,12 @@ const sampleSupervisors = [
 ];
 
 /// Pumps [child] inside the real app shell config with faked data.
-Future<void> pumpScreen(WidgetTester tester, Widget child, {required StaffRole role}) async {
+Future<void> pumpScreen(
+  WidgetTester tester,
+  Widget child, {
+  required StaffRole role,
+  List<Override> overrides = const [],
+}) async {
   tester.view.physicalSize = const Size(1400, 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -51,6 +57,7 @@ Future<void> pumpScreen(WidgetTester tester, Widget child, {required StaffRole r
         sessionProvider.overrideWith((ref) async => sessionFor(role)),
         tripsProvider.overrideWith((ref) => Stream.value(sampleTrips)),
         supervisorsProvider.overrideWith((ref) => Stream.value(sampleSupervisors)),
+        ...overrides,
       ],
       child: ClassWingsCupertinoApp(title: 'test', routerConfig: router),
     ),

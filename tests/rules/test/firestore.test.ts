@@ -183,21 +183,55 @@ describe("pilgrims", () => {
 // -------------------------------------------------------------- documents
 const pilgrimUpload = { filePath: "pilgrims/p1/documents/passport.jpg", status: "pending", uploadedBy: "pilgrim", uploadedAt: serverTimestamp() };
 
+const staffDoc = (who: Persona, extra: Record<string, unknown> = {}) => ({
+  type: "photo", filePath: "pilgrims/p1/documents/photo.jpg", status: "pending", uploadedBy: "staff",
+  uploadedAt: serverTimestamp(), ...stamp(who), ...extra,
+});
+
 describe("pilgrim documents", () => {
   read("read own booking's document", [...STAFF, "pilgrim"], (c) => getDoc(doc(db(c), "pilgrims/p1/documents/visa")));
   read("read another booking's document", STAFF, (c) => getDoc(doc(db(c), "pilgrims/p2/documents/passport")));
-  write("pilgrim uploads new document (pending)", ["owner", "sales", "pilgrim"],
+  read("list a pilgrim's documents", [...STAFF, "pilgrim"], (c) => getDocs(collection(db(c), "pilgrims/p1/documents")));
+  write("pilgrim uploads new document (pending)", ["pilgrim"],
     (c) => setDoc(doc(db(c), "pilgrims/p1/documents/photo"), { type: "photo", ...pilgrimUpload }));
-  write("upload as already accepted", ["owner", "sales"],
+  write("pilgrim uploads as already accepted", [],
     (c) => setDoc(doc(db(c), "pilgrims/p1/documents/photo"), { type: "photo", ...pilgrimUpload, status: "accepted" }));
-  write("upload to another booking's pilgrim", ["owner", "sales"],
+  write("pilgrim uploads to another booking's pilgrim", [],
     (c) => setDoc(doc(db(c), "pilgrims/p2/documents/photo"), { type: "photo", ...pilgrimUpload }));
-  write("re-upload rejected document", ["owner", "sales", "pilgrim"],
+  write("re-upload rejected document", ["pilgrim"],
     (c) => updateDoc(doc(db(c), "pilgrims/p1/documents/passport"), pilgrimUpload));
-  write("re-upload accepted document (visa)", ["owner", "sales"],
+  write("pilgrim re-uploads accepted document (visa)", [],
     (c) => updateDoc(doc(db(c), "pilgrims/p1/documents/visa"), { ...pilgrimUpload, filePath: "x.pdf" }));
+  write("staff uploads a document (stamped)", ["owner", "sales"],
+    (c, who) => setDoc(doc(db(c), "pilgrims/p2/documents/photo"), staffDoc(who)));
+  write("staff uploads the visa as accepted", ["owner", "sales"],
+    (c, who) => setDoc(doc(db(c), "pilgrims/p2/documents/visa"),
+      staffDoc(who, { type: "visa", filePath: "pilgrims/p2/documents/visa.pdf", status: "accepted" })));
+  write("staff uploads without audit stamp", [],
+    (c, who) => {
+      const { createdAt: _a, createdBy: _b, updatedAt: _c, updatedBy: _d, ...rest } = staffDoc(who);
+      return setDoc(doc(db(c), "pilgrims/p2/documents/photo"), rest);
+    });
+  write("staff uploads with unknown status", [],
+    (c, who) => setDoc(doc(db(c), "pilgrims/p2/documents/photo"), staffDoc(who, { status: "approved" })));
   write("accept document", ["owner", "sales"],
+    (c, who) => updateDoc(doc(db(c), "pilgrims/p1/documents/passport"), { status: "accepted", ...stamp(who, false) }));
+  write("accept document without audit stamp", [],
     (c) => updateDoc(doc(db(c), "pilgrims/p1/documents/passport"), { status: "accepted" }));
+  write("reject document with reason", ["owner", "sales"],
+    (c, who) => updateDoc(doc(db(c), "pilgrims/p2/documents/passport"), { status: "rejected", rejectReason: "الصورة مش واضحة", ...stamp(who, false) }));
+  write("reject document without reason", [],
+    (c, who) => updateDoc(doc(db(c), "pilgrims/p2/documents/passport"), { status: "rejected", ...stamp(who, false) }));
+  write("delete document", ["owner", "sales"], (c) => deleteDoc(doc(db(c), "pilgrims/p1/documents/passport")));
+});
+
+// ------------------------------------------------------- accessCodeStatus
+describe("accessCodeStatus (functions write, staff read)", () => {
+  read("read code status", STAFF, (c) => getDoc(doc(db(c), "accessCodeStatus/booking_booking1")));
+  write("write code status (nobody)", [],
+    (c) => setDoc(doc(db(c), "accessCodeStatus/booking_booking1"), { phone: "+201000000001", revoked: false }));
+  write("revoke via status doc (nobody)", [],
+    (c) => updateDoc(doc(db(c), "accessCodeStatus/booking_booking1"), { revoked: true }));
 });
 
 // ---------------------------------------------------------- documentTypes

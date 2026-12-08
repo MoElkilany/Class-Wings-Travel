@@ -187,16 +187,23 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/pilgrims/$(pilgrimId)).data.bookingId == myBookingId();
       }
 
+      // Staff document writes: known status, a reason on reject, audit stamp.
+      function validStaffDocument() {
+        return incoming().status in ['missing', 'pending', 'accepted', 'rejected']
+          && incoming().type is string
+          && (incoming().status != 'rejected' || incoming().get('rejectReason', '') != '');
+      }
+
       // ----- documents -----
       match /documents/{docId} {
         allow read: if isStaff() || pilgrimOfMyBooking();
-        allow create: if (isOwner() || isSales())
+        allow create: if ((isOwner() || isSales()) && validStaffDocument() && createStamped())
           || (pilgrimOfMyBooking()
               && incoming().status == 'pending'
               && incoming().uploadedBy == 'pilgrim'
               && !incoming().keys().hasAny(['rejectReason']));
         // Pilgrim may re-upload (back to pending) unless already accepted.
-        allow update: if (isOwner() || isSales())
+        allow update: if ((isOwner() || isSales()) && validStaffDocument() && stamped())
           || (pilgrimOfMyBooking()
               && existing().status != 'accepted'
               && incoming().status == 'pending'
@@ -245,6 +252,12 @@ service cloud.firestore {
     // ---------- authCodes: Cloud Functions only ----------
     match /authCodes/{phone} {
       allow read, write: if false;
+    }
+
+    // ---------- accessCodeStatus: no secret; staff read, functions write ----------
+    match /accessCodeStatus/{subjectKey} {
+      allow read: if isStaff();
+      allow write: if false;
     }
 
     // ---------- push tokens ----------

@@ -186,3 +186,134 @@ abstract final class TripStrings {
   static const removeItem = 'حذف';
   static const saveFirst = 'احفظ الرحلة الأول';
 }
+
+abstract final class BookingStrings {
+  static const title = 'العملاء';
+  static const tripBookings = 'عملاء الرحلة';
+  static const addCustomer = 'إضافة عميل';
+  static const editBooking = 'تعديل بيانات الحجز';
+  static const booking = 'الحجز';
+  static const payer = 'اسم العميل (اللي بيدفع)';
+  static const payerShort = 'العميل';
+  static const payerPhone = 'موبايل العميل (للدخول على التطبيق)';
+  static const phone = 'الموبايل';
+  static const roomType = 'نوع الغرفة';
+  static const pilgrimsCount = 'عدد المعتمرين';
+  static const total = 'إجمالي المبلغ (جنيه)';
+  static const totalShort = 'الإجمالي';
+  static const totalHint = 'سعر الفرد × عدد المعتمرين، وتقدر تعدّله لو فيه خصم';
+  static const suggestedTotal = 'المبلغ المقترح';
+  static const useSuggested = 'استخدم المبلغ المقترح';
+  static const paid = 'المدفوع';
+  static const remaining = 'الباقي';
+  static const paidNote = 'المدفوع والباقي بيتحسبوا تلقائياً من الدفعات المعتمدة';
+  static const status = 'الحالة';
+  static const statusActive = 'ساري';
+  static const statusCancelled = 'ملغي';
+  static const pilgrims = 'المعتمرين';
+  static const addPilgrim = 'إضافة معتمر';
+  static const removePilgrim = 'شيل المعتمر ده';
+  static const pilgrimN = 'المعتمر';
+  static const atLeastOnePilgrim = 'لازم معتمر واحد على الأقل';
+  static const createBooking = 'حفظ الحجز وإصدار كود الدخول';
+  static const created = 'تم حفظ الحجز';
+  static const openTripFirst = 'احفظ الرحلة الأول عشان تضيف عملاء';
+  static const documentsProgress = 'الأوراق';
+  static const passportWarningShort = 'الجواز قرب يخلص';
+  static const viewBooking = 'فتح الحجز';
+  static const phoneChangedNewCode = 'رقم العميل اتغير — اعمل كود دخول جديد عشان يتربط بالرقم الجديد.';
+  static const bookings = 'العملاء';
+}
+
+abstract final class PilgrimStrings {
+  static const profile = 'ملف المعتمر';
+  static const newPilgrim = 'معتمر جديد';
+  static const personal = 'البيانات الشخصية';
+  static const fullNameAr = 'الاسم بالعربي (زي البطاقة)';
+  static const fullNameEn = 'الاسم بالإنجليزي (زي الجواز)';
+  static const name = 'الاسم';
+  static const gender = 'النوع';
+  static const male = 'ذكر';
+  static const female = 'أنثى';
+  static const birthDate = 'تاريخ الميلاد';
+  static const phone = 'موبايل المعتمر';
+  static const nationalId = 'الرقم القومي';
+  static const invalidNationalId = 'الرقم القومي ١٤ رقم';
+  static const passport = 'جواز السفر';
+  static const passportNumber = 'رقم الجواز';
+  static const passportExpiry = 'تاريخ انتهاء الجواز';
+  static const passportWarning =
+      'الجواز بينتهي قبل ٦ شهور من رجوع الرحلة — لازم يتجدد قبل التأشيرة';
+  static const passportOk = 'الجواز صالح';
+  static const photo = 'صورة المعتمر';
+  static const emergency = 'رقم للطوارئ';
+  static const emergencyName = 'اسم الشخص';
+  static const emergencyPhone = 'رقمه';
+  static const emergencyRelation = 'صلة القرابة';
+  static const emergencyIncomplete = 'كمّل بيانات الطوارئ أو سيبها فاضية كلها';
+  static const requiredDocuments = 'الأوراق المطلوبة';
+  static const requiredDocumentsHint = 'اختار الأوراق المطلوبة من المعتمر ده (حسب السن والتجنيد…)';
+  static const saveFirst = 'احفظ بيانات المعتمر الأول عشان ترفع الأوراق';
+}
+
+abstract final class DocumentStrings {
+  static const title = 'الأوراق';
+  static const statusMissing = 'ناقص';
+  static const statusPending = 'تحت المراجعة';
+  static const statusAccepted = 'مقبول';
+  static const statusRejected = 'مرفوض';
+  static const upload = 'رفع ملف';
+  static const reupload = 'رفع ملف جديد';
+  static const view = 'عرض';
+  static const accept = 'قبول';
+  static const reject = 'رفض';
+  static const rejectTitle = 'سبب الرفض';
+  static const rejectHint = 'اكتب السبب عشان المعتمر يعرف يصلّح إيه';
+  static const rejectReason = 'السبب';
+  static const uploadedByStaff = 'رفعه موظف';
+  static const uploadedByPilgrim = 'رفعه المعتمر';
+  static const visa = 'التأشيرة';
+  static const visaPdfOnly = 'التأشيرة لازم تكون ملف PDF';
+  static const uploadVisa = 'رفع التأشيرة (PDF)';
+  static const fileTooBig = 'الملف كبير، الحد الأقصى ١٥ ميجا';
+  static const wrongType = 'نوع الملف مش مسموح للورقة دي';
+  static const noRequired = 'مفيش أوراق مطلوبة لسه — اختارها من فوق';
+  static const accepts = 'الملفات المسموحة';
+  static const image = 'صورة';
+  static const pdf = 'PDF';
+}
+
+abstract final class AccessCodeStrings {
+  static const title = 'كود الدخول للتطبيق';
+  static const issue = 'إصدار كود';
+  static const regenerate = 'كود جديد';
+  static const revoke = 'إلغاء الكود';
+  static const confirmRegenerate = 'الكود القديم هيبطل يشتغل وهيطلع كود جديد. تكمل؟';
+  static const confirmRevoke = 'الكود هيبطل يشتغل ومحدش هيقدر يدخل بيه. تكمل؟';
+  static const none = 'لسه مفيش كود';
+  static const activeSince = 'الكود شغال من';
+  static const revoked = 'الكود ملغي';
+  static const boundTo = 'مربوط برقم';
+  static const showOnceTitle = 'كود الدخول';
+  static const showOnceNote =
+      'الكود ده بيظهر مرة واحدة بس. ابعته للعميل دلوقتي — لو ضاع اعمل كود جديد.';
+  static const sendWhatsapp = 'ابعت على WhatsApp';
+  static const copy = 'نسخ';
+  static const copied = 'تم النسخ';
+  static const phoneTaken = 'الرقم ده عليه كود شغال لحجز أو مشرف تاني. تنقل الكود للحساب ده؟ الكود القديم هيبطل.';
+  static const issueFailedAfterSave = 'الحجز اتحفظ بس الكود متصدرش — اضغط "إصدار كود" من صفحة الحجز.';
+
+  /// Prefilled WhatsApp message with the app link and the code.
+  static String whatsappMessage({
+    required String name,
+    required String phone,
+    required String code,
+    required String appLink,
+  }) =>
+      'السلام عليكم يا $name،\n'
+      'أهلاً بيك في كلاس وينجز للسياحة.\n'
+      'حمّل التطبيق من هنا: $appLink\n'
+      'وادخل برقم الموبايل: $phone\n'
+      'وكود الدخول: $code\n'
+      'متبعتش الكود لحد غيرك.';
+}

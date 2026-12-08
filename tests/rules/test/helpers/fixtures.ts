@@ -74,6 +74,7 @@ export const fixtures: Record<string, Record<string, unknown>> = {
   "users/sales1": { name: "مبيعات", email: "sales@test", role: "sales", active: true },
   "users/acc1": { name: "محاسب", email: "acc@test", role: "accountant", active: true },
   "authCodes/+201000000001": { codeHash: "x", subjectType: "booking", subjectId: "booking1" },
+  "accessCodeStatus/booking_booking1": { subjectType: "booking", subjectId: "booking1", phone: "+201000000001", revoked: false },
   "fcmTokens/pilUid1/tokens/tok1": { platform: "ios" },
 };
 

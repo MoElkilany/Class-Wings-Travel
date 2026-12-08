@@ -127,6 +127,16 @@ Roles live in **Firebase Auth custom claims** (`role`, plus `bookingId`/`tripId`
 - Functions tests: `./scripts/test-functions.sh` (runs against the emulators). Seed data: `./scripts/seed.sh` (staff logins `owner@ / accountant@ / sales@classwings.test`, emulator only).
 - Deploy note (M10): Flutter web loads Storage images via `Image.network`, so the bucket needs a CORS config allowing the dashboard origin.
 
+## Bookings, documents & access codes (M3)
+
+- Bookings live under trips in the router (`/trips/:id/bookings/...`). "إضافة عميل" writes the booking + its pilgrims in one batch (`BookingRepository.createWithPilgrims`), then issues the access code. Total defaults to room price × people until edited. `canEditBookings` = owner or sales.
+- Passport warning: expiry earlier than trip end + 6 months (`PassportRules.expiresTooSoon`).
+- Documents: doc id = the `documentTypes` key (one doc per type per pilgrim); files at `pilgrims/{pid}/documents/{type}.{ext}`, max 15 MB. Default required docs are passport + photo. The **visa is always listed**, is PDF-only, and is stored as `accepted` when staff upload it; other staff uploads start `pending`. Staff document writes need the audit stamp; `rejected` needs a non-empty `rejectReason` (rules enforce both).
+- Access codes: 6 chars from `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, scrypt-hashed in `authCodes/{phone}` (functions-only, TS type in `functions/src/access/types.ts`). Login phone = booking `payerPhone` / supervisor `egyptPhone`. Callables `issueAccessCode` (also regenerates) and `revokeAccessCode`, owner/sales only. A phone holds one live code: issuing for a phone already bound to another subject fails with `already-exists` unless `replace: true` (the dashboard asks first). If the subject's phone changed, the code on the old phone is revoked. Staff see status (never the hash) in `accessCodeStatus/{type}_{id}` (staff read, functions write). The plain code is shown once, with a wa.me link prefilled with `AccessCodeStrings.whatsappMessage`.
+- `AppLinks.appDownload` is a **placeholder** URL until the store links exist (M10).
+- `DateField` takes `firstDate`/`lastDate` (birth dates from 1920; passport expiry up to +15 years).
+- Running a second emulator suite (e.g. from a worktree): `PORT_OFFSET=20 ./scripts/emulators.sh` shifts every port (writes the gitignored `.firebase.offset.json`), and apps take `--dart-define=EMULATOR_PORT_OFFSET=20`. Use 20, not 10: Chrome blocks port 5060.
+
 ## Working agreement
 
 - Work one milestone (from `IMPLEMENTATION_PLAN.md`) at a time. At the start, restate the milestone's tasks; at the end, check every acceptance criterion and list anything left.

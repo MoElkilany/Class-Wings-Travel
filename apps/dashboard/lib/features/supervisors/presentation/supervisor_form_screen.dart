@@ -10,6 +10,7 @@ import '../../../core/session.dart';
 import '../../../core/storage_upload.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/ui.dart';
+import '../../access_codes/presentation/access_code_card.dart';
 import '../../shell/presentation/dashboard_shell.dart';
 import '../data/supervisor_providers.dart';
 import 'supervisor_avatar.dart';
@@ -214,6 +215,12 @@ class _SupervisorFormState extends ConsumerState<_SupervisorForm> {
             ),
           ),
         ),
+        if (!isNew)
+          AccessCodeCard(
+            type: AccessSubjectType.supervisor,
+            subjectId: widget.initial!.id,
+            name: widget.initial!.name,
+          ),
       ],
     );
   }

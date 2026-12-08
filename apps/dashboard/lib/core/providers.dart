@@ -19,3 +19,9 @@ final supervisorRepositoryProvider =
     Provider((ref) => SupervisorRepository(ref.watch(firestoreProvider)));
 final staffUserRepositoryProvider =
     Provider((ref) => StaffUserRepository(ref.watch(firestoreProvider)));
+final bookingRepositoryProvider = Provider((ref) => BookingRepository(ref.watch(firestoreProvider)));
+final pilgrimRepositoryProvider = Provider((ref) => PilgrimRepository(ref.watch(firestoreProvider)));
+final documentTypeRepositoryProvider =
+    Provider((ref) => DocumentTypeRepository(ref.watch(firestoreProvider)));
+final accessCodeStatusRepositoryProvider =
+    Provider((ref) => AccessCodeStatusRepository(ref.watch(firestoreProvider)));

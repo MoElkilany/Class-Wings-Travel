@@ -17,12 +17,15 @@ const useFirebaseEmulators = bool.fromEnvironment('USE_EMULATORS');
 /// `--dart-define=EMULATOR_HOST=192.168.1.10`.
 const _emulatorHostOverride = String.fromEnvironment('EMULATOR_HOST');
 
-/// Ports — keep in sync with `firebase.json`.
+/// Ports — keep in sync with `firebase.json`. A second emulator suite (e.g.
+/// another git worktree) can run on shifted ports with
+/// `--dart-define=EMULATOR_PORT_OFFSET=20` (see scripts/emulators.sh).
 abstract final class EmulatorPorts {
-  static const auth = 9099;
-  static const firestore = 8080;
-  static const storage = 9199;
-  static const functions = 5001;
+  static const offset = int.fromEnvironment('EMULATOR_PORT_OFFSET');
+  static const auth = 9099 + offset;
+  static const firestore = 8080 + offset;
+  static const storage = 9199 + offset;
+  static const functions = 5001 + offset;
 }
 
 abstract final class FirebaseBootstrap {
