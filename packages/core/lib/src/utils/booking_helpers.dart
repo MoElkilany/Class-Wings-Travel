@@ -39,6 +39,9 @@ abstract final class AppLinks {
   /// the store listings exist (M10 points it at a store-redirect page).
   static const appDownload = 'https://class-wings-travel.web.app/app';
 
+  /// Privacy policy (store listings and in-app link), on the family site.
+  static const privacyPolicy = 'https://class-wings-family.web.app/privacy';
+
   /// Family page (Hosting target `family`, built in M9): milestones only.
   static String familyPage(String familyToken) => 'https://class-wings-family.web.app/$familyToken';
 

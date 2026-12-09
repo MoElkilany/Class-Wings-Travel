@@ -24,6 +24,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:class_wings_mobile/core/telemetry.dart';
 
 final trip = Trip(
   id: 't1',
@@ -148,7 +149,12 @@ final pilgrimC = Pilgrim(
   emergencyContact: const EmergencyContact(name: 'سارة', phone: '+201044444444', relation: 'بنته'),
 );
 
-final trip2 = trip.copyWith(id: 't2', name: 'عمرة شعبان', startDate: DateTime(2027, 2, 10), endDate: DateTime(2027, 2, 24));
+final trip2 = trip.copyWith(
+  id: 't2',
+  name: 'عمرة شعبان',
+  startDate: DateTime(2027, 2, 10),
+  endDate: DateTime(2027, 2, 24),
+);
 
 const supervisorSession = MobileSession(role: MobileRole.supervisor, uid: 'supervisor_s1', supervisorId: 's1');
 
@@ -178,14 +184,16 @@ class FakeLogin implements AccessCodeLogin {
   String? failWith;
 
   @override
-  Future<void> signIn({required String phone, required String code}) async {
+  Future<MobileRole> signIn({required String phone, required String code}) async {
     calls.add((phone, code));
     if (failWith != null) throw LoginException(failWith!);
+    final supervisor = code.startsWith('S');
     sessions.add(
-      code.startsWith('S')
+      supervisor
           ? const MobileSession(role: MobileRole.supervisor, uid: 'supervisor_s1', supervisorId: 's1')
           : const MobileSession(role: MobileRole.pilgrim, uid: 'pilgrim_b1', bookingId: 'b1', tripId: 't1'),
     );
+    return supervisor ? MobileRole.supervisor : MobileRole.pilgrim;
   }
 
   @override
@@ -280,7 +288,14 @@ class FakeSupervisorActions implements SupervisorActions {
   }) {
     final id = 'g${gatherings.length + 1}';
     gatherings.add(
-      Gathering(id: id, title: title, type: type, scheduledAt: scheduledAt, locationText: locationText, createdBy: 's1'),
+      Gathering(
+        id: id,
+        title: title,
+        type: type,
+        scheduledAt: scheduledAt,
+        locationText: locationText,
+        createdBy: 's1',
+      ),
     );
     _changed();
     return id;
@@ -295,7 +310,10 @@ class FakeSupervisorActions implements SupervisorActions {
     closed.add(gatheringId);
     final m = marks.putIfAbsent(gatheringId, () => {});
     for (final p in pilgrims) {
-      m.putIfAbsent(p.id, () => Attendance(pilgrimId: p.id, status: AttendanceStatus.absent, markedBy: 's1', markedAt: DateTime(2027)));
+      m.putIfAbsent(
+        p.id,
+        () => Attendance(pilgrimId: p.id, status: AttendanceStatus.absent, markedBy: 's1', markedAt: DateTime(2027)),
+      );
     }
     final i = gatherings.indexWhere((g) => g.id == gatheringId);
     gatherings[i] = gatherings[i].copyWith(status: GatheringStatus.closed);
@@ -307,7 +325,15 @@ class FakeSupervisorActions implements SupervisorActions {
     final id = key == MilestoneKey.custom ? 'c${milestones.length}' : TripActivityRules.milestoneId(key);
     milestones
       ..removeWhere((m) => m.id == id)
-      ..add(Milestone(id: id, key: key, labelAr: label ?? TripActivityRules.milestoneLabel(key), at: DateTime(2027), createdBy: 's1'));
+      ..add(
+        Milestone(
+          id: id,
+          key: key,
+          labelAr: label ?? TripActivityRules.milestoneLabel(key),
+          at: DateTime(2027),
+          createdBy: 's1',
+        ),
+      );
     _changed();
   }
 
@@ -328,6 +354,20 @@ class FakeSupervisorActions implements SupervisorActions {
     if (offline) throw const SupervisorActionException(offline: true);
     broadcasts.add(message);
   }
+}
+
+/// Records analytics calls so tests can check events carry no personal data.
+class RecordingAnalytics implements AppAnalytics {
+  final events = <(String, Map<String, Object>?)>[];
+  final logins = <String>[];
+  int logouts = 0;
+  List<String> get names => [for (final e in events) e.$1];
+  @override
+  void login(String mode) => logins.add(mode);
+  @override
+  void logout() => logouts++;
+  @override
+  void event(String name, [Map<String, Object>? params]) => events.add((name, params));
 }
 
 class Harness {
@@ -355,6 +395,7 @@ class Harness {
   CertificateTemplate certificateTemplate = const CertificateTemplate();
   bool captureFails = false;
   final savedImages = <String>[];
+  final analytics = RecordingAnalytics();
 
   Future<void> pump(WidgetTester tester) async {
     tester.view.physicalSize = const Size(430, 932);
@@ -364,6 +405,7 @@ class Harness {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          analyticsProvider.overrideWithValue(analytics),
           startupProvider.overrideWith((ref) async => decision),
           sessionProvider.overrideWith((ref) async* {
             yield initialSession;
@@ -420,7 +462,9 @@ class Harness {
           mySupervisorProfileProvider.overrideWith((ref) => Stream.value(supervisor1)),
           assignedTripsProvider.overrideWith((ref) => Stream.value(supervisorTrips)),
           tripPilgrimsProvider.overrideWith(
-            (ref) => Stream.value(SupervisorLogic.sorted(tripPilgrims.where((p) => p.tripId == ref.watch(currentTripIdProvider)))),
+            (ref) => Stream.value(
+              SupervisorLogic.sorted(tripPilgrims.where((p) => p.tripId == ref.watch(currentTripIdProvider))),
+            ),
           ),
           gatheringsProvider.overrideWith(
             (ref) => supervisorActions.watch(() => SupervisorLogic.orderGatherings(supervisorActions.gatherings)),

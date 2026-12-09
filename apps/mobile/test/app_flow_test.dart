@@ -49,6 +49,7 @@ void main() {
     expect(uri.host, 'wa.me');
     expect(uri.path, '/201001234567');
     expect(uri.queryParameters['text'], GuestStrings.whatsappTripMessage(trip.name));
+    expect(h.analytics.names, ['whatsapp_tap']);
   });
 
   testWidgets('without a sales number the WhatsApp button explains instead', (tester) async {
@@ -102,6 +103,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(GuestStrings.tripsTitle), findsOneWidget);
     expect(h.push.ended, 1); // the device token is forgotten before sign-out
+    expect(h.analytics.logins, ['pilgrim']);
+    expect(h.analytics.logouts, 1);
+  });
+
+  testWidgets('the login tab links to the privacy policy', (tester) async {
+    final h = Harness();
+    await h.pump(tester);
+    await tapTab(tester, MobileTabStrings.login);
+    await tester.scrollUntilVisible(find.text(CommonStrings.privacyPolicy), 300, scrollable: find.byType(Scrollable).first);
+    await tapText(tester, CommonStrings.privacyPolicy);
+    expect(h.launched.single.toString(), AppLinks.privacyPolicy);
   });
 
   testWidgets('a supervisor code lands in supervisor mode', (tester) async {

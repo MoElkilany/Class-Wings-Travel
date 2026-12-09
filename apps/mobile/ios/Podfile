@@ -4,6 +4,11 @@
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
 
+# Pin the Firebase iOS SDK: firebase_core 5.x asks for 12.19.3, but some pods
+# (FirebaseAppCheck, FirebaseCrashlytics, FirebaseAnalytics) only exist as
+# 12.19.0. Remove when FlutterFire's pinned version is published for all pods.
+$FirebaseSDKVersion = '12.19.0'
+
 project 'Runner', {
   'Debug' => :debug,
   'Profile' => :release,

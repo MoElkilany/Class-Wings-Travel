@@ -14,10 +14,12 @@ abstract final class AppStrings {
   static const comingSoon = 'قريباً';
   static const connectedToEmulators = 'متصل بالمحاكي المحلي';
   static const connectedToFirebase = 'متصل بـ Firebase';
+  static const connectedToStaging = 'متصل بنسخة التجربة (Staging)';
 }
 
 /// Shared actions and messages.
 abstract final class CommonStrings {
+  static const privacyPolicy = 'سياسة الخصوصية';
   static const save = 'حفظ';
   static const cancel = 'إلغاء';
   static const confirm = 'تأكيد';

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/widgets.dart';
 import '../guest/guest_providers.dart';
 import 'access_code_login.dart';
+import '../../core/telemetry.dart';
 
 /// Phone + access code. On success the router leaves guest mode by itself.
 class LoginScreen extends ConsumerStatefulWidget {
@@ -40,7 +41,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _error = null;
     });
     try {
-      await ref.read(accessCodeLoginProvider).signIn(phone: phone, code: AccessCodeRules.canonical(_code.text));
+      final role = await ref
+          .read(accessCodeLoginProvider)
+          .signIn(phone: phone, code: AccessCodeRules.canonical(_code.text));
+      ref.read(analyticsProvider).login(role.name);
     } on LoginException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {
@@ -110,6 +114,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
             const SizedBox(height: AppDimens.spaceMd),
             const WhatsappButton(message: GuestStrings.whatsappGeneralMessage, label: LoginStrings.noCode),
+            const SizedBox(height: AppDimens.spaceMd),
+            const PrivacyPolicyLink(),
           ],
         ),
       ),

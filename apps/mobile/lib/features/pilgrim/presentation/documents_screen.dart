@@ -8,6 +8,7 @@ import '../../../core/widgets.dart';
 import '../data/document_picker.dart';
 import '../data/document_uploader.dart';
 import '../pilgrim_providers.dart';
+import '../../../core/telemetry.dart';
 
 /// أوراقي: for each pilgrim of the booking, the required documents with their
 /// status (icon + word), the reject reason, and an upload button; then the visa.
@@ -182,6 +183,7 @@ class _DocumentRowState extends ConsumerState<_DocumentRow> {
             exists: widget.doc != null,
           );
       message = PilgrimModeStrings.uploaded;
+      ref.read(analyticsProvider).event(AnalyticsEvents.documentUploaded, {'type': t.key});
     } catch (e) {
       debugPrint('Documents: upload failed: $e');
       message = PilgrimModeStrings.uploadFailed;

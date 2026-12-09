@@ -12,7 +12,13 @@ Harness afterTrip({bool completed = true}) => Harness(initialSession: pilgrimSes
   ..now = DateTime(2027, 1, 27, 10)
   ..myTrip = trip.copyWith(status: completed ? TripStatus.completed : TripStatus.ongoing)
   ..tripMilestones = [
-    Milestone(id: 'umrah_done', key: MilestoneKey.umrahDone, labelAr: 'خلصنا العمرة', at: DateTime(2027, 1, 12, 9), createdBy: 's1'),
+    Milestone(
+      id: 'umrah_done',
+      key: MilestoneKey.umrahDone,
+      labelAr: 'خلصنا العمرة',
+      at: DateTime(2027, 1, 12, 9),
+      createdBy: 's1',
+    ),
   ];
 
 Future<void> openAccount(WidgetTester tester) => tapTab(tester, MobileTabStrings.account);
@@ -64,6 +70,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(h.savedImages, ['umrah-certificate-mona-ali.png']);
     expect(find.text(PilgrimModeStrings.saved), findsOneWidget);
+    // Analytics: event names only, no name or file name attached.
+    expect(h.analytics.events, [('certificate_shared', null), ('certificate_saved', null)]);
   });
 
   testWidgets("the owner's template fills name and trip", (tester) async {

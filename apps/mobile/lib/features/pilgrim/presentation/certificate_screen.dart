@@ -14,6 +14,7 @@ import '../../../core/providers.dart';
 import '../../../core/widgets.dart';
 import '../pilgrim_providers.dart';
 import 'pilgrim_widgets.dart';
+import '../../../core/telemetry.dart';
 
 /// Logical size of the certificate artwork; captured at [_pixelRatio] it
 /// becomes a 1080×1350 PNG (4:5, shows in full on WhatsApp).
@@ -44,7 +45,8 @@ final tempImageFileProvider = Provider<Future<XFile> Function(String fileName, U
 
 /// Saves an image through the system "save to Files" dialog. Replaced in tests.
 final saveImageProvider = Provider<Future<bool> Function(String fileName, Uint8List bytes)>(
-  (_) => (name, bytes) async => await FilePicker.saveFile(fileName: name, bytes: bytes, mimeType: 'image/png') != null,
+  (_) =>
+      (name, bytes) async => await FilePicker.saveFile(fileName: name, bytes: bytes, mimeType: 'image/png') != null,
 );
 
 /// One pilgrim's Umrah certificate, with save and share (as a PNG image).
@@ -80,15 +82,17 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
   }
 
   Future<void> _share(Pilgrim p) => _run(p, (name, png) async {
-        final file = await ref.read(tempImageFileProvider)(name, png);
-        await ref.read(shareProvider)(ShareParams(files: [file]));
-        return null;
-      });
+    final file = await ref.read(tempImageFileProvider)(name, png);
+    await ref.read(shareProvider)(ShareParams(files: [file]));
+    ref.read(analyticsProvider).event(AnalyticsEvents.certificateShared);
+    return null;
+  });
 
-  Future<void> _save(Pilgrim p) => _run(
-        p,
-        (name, png) async => await ref.read(saveImageProvider)(name, png) ? PilgrimModeStrings.saved : null,
-      );
+  Future<void> _save(Pilgrim p) => _run(p, (name, png) async {
+    if (!await ref.read(saveImageProvider)(name, png)) return null;
+    ref.read(analyticsProvider).event(AnalyticsEvents.certificateSaved);
+    return PilgrimModeStrings.saved;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +112,10 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
               return const MessageView(icon: CupertinoIcons.rosette, message: PilgrimModeStrings.certificateNotReady);
             }
             if (pilgrim == null) {
-              return const MessageView(icon: CupertinoIcons.person_crop_circle_badge_exclam, message: PilgrimModeStrings.noPilgrims);
+              return const MessageView(
+                icon: CupertinoIcons.person_crop_circle_badge_exclam,
+                message: PilgrimModeStrings.noPilgrims,
+              );
             }
             return ListView(
               padding: const EdgeInsets.all(AppDimens.spaceMd),
@@ -141,10 +148,7 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
                   filled: false,
                   onPressed: _busy ? null : () => _save(pilgrim),
                 ),
-                if (_busy) ...[
-                  const SizedBox(height: AppDimens.spaceMd),
-                  const CupertinoActivityIndicator(),
-                ],
+                if (_busy) ...[const SizedBox(height: AppDimens.spaceMd), const CupertinoActivityIndicator()],
               ],
             );
           },
@@ -173,17 +177,22 @@ class CertificateView extends StatelessWidget {
   final String date;
   final String tripName;
 
-  static TextStyle _style(double size, Color color, {FontWeight weight = FontWeight.w400, double height = 1.5, double spacing = 0}) =>
-      TextStyle(
-        fontFamily: AppFonts.family,
-        package: AppFonts.package,
-        fontSize: size,
-        fontWeight: weight,
-        color: color,
-        height: height,
-        letterSpacing: spacing,
-        decoration: TextDecoration.none,
-      );
+  static TextStyle _style(
+    double size,
+    Color color, {
+    FontWeight weight = FontWeight.w400,
+    double height = 1.5,
+    double spacing = 0,
+  }) => TextStyle(
+    fontFamily: AppFonts.family,
+    package: AppFonts.package,
+    fontSize: size,
+    fontWeight: weight,
+    color: color,
+    height: height,
+    letterSpacing: spacing,
+    decoration: TextDecoration.none,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -206,7 +215,10 @@ class CertificateView extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(12),
               child: DecoratedBox(
-                decoration: BoxDecoration(border: Border.all(color: gold, width: 2), borderRadius: BorderRadius.circular(6)),
+                decoration: BoxDecoration(
+                  border: Border.all(color: gold, width: 2),
+                  borderRadius: BorderRadius.circular(6),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.all(4),
                   child: DecoratedBox(
@@ -220,7 +232,10 @@ class CertificateView extends StatelessWidget {
                         children: [
                           const Icon(CupertinoIcons.moon_stars_fill, color: gold, size: 26),
                           const SizedBox(height: 4),
-                          Text(CertificateStrings.wordmark, style: _style(17, ivory, weight: FontWeight.w700, height: 1.3)),
+                          Text(
+                            CertificateStrings.wordmark,
+                            style: _style(17, ivory, weight: FontWeight.w700, height: 1.3),
+                          ),
                           Text(
                             CertificateStrings.wordmarkEn,
                             textDirection: TextDirection.ltr,
@@ -229,11 +244,19 @@ class CertificateView extends StatelessWidget {
                           const SizedBox(height: 10),
                           const _GoldRule(),
                           const SizedBox(height: 12),
-                          Text(title, textAlign: TextAlign.center, style: _style(22, gold, weight: FontWeight.w700, height: 1.3)),
+                          Text(
+                            title,
+                            textAlign: TextAlign.center,
+                            style: _style(22, gold, weight: FontWeight.w700, height: 1.3),
+                          ),
                           const SizedBox(height: 14),
                           FittedBox(
                             fit: BoxFit.scaleDown,
-                            child: Text(name, maxLines: 1, style: _style(26, CupertinoColors.white, weight: FontWeight.w700, height: 1.3)),
+                            child: Text(
+                              name,
+                              maxLines: 1,
+                              style: _style(26, CupertinoColors.white, weight: FontWeight.w700, height: 1.3),
+                            ),
                           ),
                           const SizedBox(height: 10),
                           Expanded(
@@ -242,7 +265,11 @@ class CertificateView extends StatelessWidget {
                                 fit: BoxFit.scaleDown,
                                 child: SizedBox(
                                   width: 290,
-                                  child: Text(body, textAlign: TextAlign.center, style: _style(12.5, ivory, height: 1.8)),
+                                  child: Text(
+                                    body,
+                                    textAlign: TextAlign.center,
+                                    style: _style(12.5, ivory, height: 1.8),
+                                  ),
                                 ),
                               ),
                             ),
@@ -251,7 +278,12 @@ class CertificateView extends StatelessWidget {
                           const _GoldRule(),
                           const SizedBox(height: 8),
                           Text(CertificateStrings.dateLine(date), style: _style(12, gold, weight: FontWeight.w700)),
-                          Text(tripName, maxLines: 1, overflow: TextOverflow.ellipsis, style: _style(10, ivory.withValues(alpha: 0.8))),
+                          Text(
+                            tripName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: _style(10, ivory.withValues(alpha: 0.8)),
+                          ),
                         ],
                       ),
                     ),

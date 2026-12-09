@@ -9,7 +9,11 @@ import 'harness.dart';
 Harness supervisor() => Harness(initialSession: supervisorSession);
 
 /// Creates a bus gathering from the form and lands on its attendance list.
-Future<void> createGathering(WidgetTester tester, {String title = 'أتوبيس المزارات', String place = 'باب الفندق'}) async {
+Future<void> createGathering(
+  WidgetTester tester, {
+  String title = 'أتوبيس المزارات',
+  String place = 'باب الفندق',
+}) async {
   await tapText(tester, SupervisorModeStrings.newGathering);
   await tapText(tester, SupervisorModeStrings.typeBus);
   await tester.enterText(find.byType(CupertinoTextField).at(0), title);
@@ -52,6 +56,8 @@ void main() {
     await h.pump(tester);
     await createGathering(tester, title: '', place: '');
     expect(h.supervisorActions.gatherings.single.title, SupervisorModeStrings.typeBus);
+    expect(h.analytics.names, ['gathering_created']);
+    expect(h.analytics.events.single.$2, {'type': 'bus'});
   });
 
   testWidgets('tap = present, tap again = undo, معتذر, live counter', (tester) async {

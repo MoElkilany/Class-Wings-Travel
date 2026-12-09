@@ -26,7 +26,7 @@
       "public": "family_page",
       "ignore": ["firebase.json", "**/.*", "README.md"],
       "rewrites": [
-        { "source": "/api/timeline", "function": { "functionId": "getFamilyTimeline", "region": "europe-west1" } },
+        { "source": "/api/timeline", "function": { "functionId": "getFamilyTimeline", "region": "europe-west1" } }, { "source": "/privacy", "destination": "/privacy.html" },
         { "source": "**", "destination": "/index.html" }
       ]
     }

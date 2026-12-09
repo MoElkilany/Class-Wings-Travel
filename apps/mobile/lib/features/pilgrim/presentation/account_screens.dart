@@ -12,6 +12,7 @@ import '../../push/push_service.dart';
 import '../pilgrim_providers.dart';
 import 'memories_screen.dart';
 import 'pilgrim_widgets.dart';
+import '../../../core/telemetry.dart';
 
 /// Asks, then ends the session: forgets this device's push token first
 /// (it needs the signed-in user), then signs out.
@@ -33,6 +34,7 @@ Future<void> confirmLogout(BuildContext context, WidgetRef ref) async {
   if (ok != true) return;
   await ref.read(pushServiceProvider).endSession();
   await ref.read(accessCodeLoginProvider).signOut();
+  ref.read(analyticsProvider).logout();
 }
 
 /// حسابي: my data, payments, memories + certificate (after the trip), family link, logout.
@@ -72,8 +74,8 @@ class PilgrimAccountScreen extends ConsumerWidget {
                 label: PilgrimModeStrings.certificate,
                 onTap: CertificateRules.isReady(trip)
                     ? () => context.go(
-                          pilgrims.length == 1 ? Routes.pilgrimCertificate(pilgrims.single.id) : Routes.pilgrimMemories,
-                        )
+                        pilgrims.length == 1 ? Routes.pilgrimCertificate(pilgrims.single.id) : Routes.pilgrimMemories,
+                      )
                     : null,
               ),
               const SizedBox(height: AppDimens.spaceMd),
@@ -87,11 +89,14 @@ class PilgrimAccountScreen extends ConsumerWidget {
                     BigButton(
                       label: PilgrimModeStrings.familyLink,
                       icon: CupertinoIcons.share,
-                      onPressed: () => ref.read(shareProvider)(
-                        ShareParams(
-                          text: PilgrimModeStrings.familyShare(trip.name, AppLinks.familyPage(booking.familyToken)),
-                        ),
-                      ),
+                      onPressed: () {
+                        ref.read(analyticsProvider).event(AnalyticsEvents.familyLinkShared);
+                        ref.read(shareProvider)(
+                          ShareParams(
+                            text: PilgrimModeStrings.familyShare(trip.name, AppLinks.familyPage(booking.familyToken)),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -103,6 +108,8 @@ class PilgrimAccountScreen extends ConsumerWidget {
                 filled: false,
                 onPressed: () => confirmLogout(context, ref),
               ),
+              const SizedBox(height: AppDimens.spaceSm),
+              const PrivacyPolicyLink(),
               const SizedBox(height: AppDimens.spaceLg),
               const Center(child: EnvironmentBadge()),
             ],

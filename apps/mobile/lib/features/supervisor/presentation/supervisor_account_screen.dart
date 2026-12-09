@@ -109,6 +109,8 @@ class SupervisorAccountScreen extends ConsumerWidget {
               filled: false,
               onPressed: () => confirmLogout(context, ref),
             ),
+            const SizedBox(height: AppDimens.spaceSm),
+            const PrivacyPolicyLink(),
             const SizedBox(height: AppDimens.spaceLg),
             const Center(child: EnvironmentBadge()),
           ],

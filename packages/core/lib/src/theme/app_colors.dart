@@ -23,7 +23,7 @@ abstract final class AppColors {
   static const success = Color(0xFF1E7B4F);
 
   /// Pending review / excused.
-  static const warning = Color(0xFFB26A00);
+  static const warning = Color(0xFF9A5B00);
 
   /// Missing / rejected / absent / emergency.
   static const danger = Color(0xFFB3261E);

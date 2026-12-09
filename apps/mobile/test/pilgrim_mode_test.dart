@@ -123,6 +123,8 @@ void main() {
     await tapText(tester, PilgrimModeStrings.gallery);
     expect(h.uploader.calls.single, ('p2', 'passport', 'jpg', 1000, false));
     expect(find.text(PilgrimModeStrings.uploaded), findsOneWidget);
+    expect(h.analytics.names, ['document_uploaded']);
+    expect(h.analytics.events.single.$2, {'type': 'passport'});
   });
 
   testWidgets('upload refuses a file over 15 MB and a PDF where only images go', (tester) async {

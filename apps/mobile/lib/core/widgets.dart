@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'file_cache.dart';
+import 'providers.dart';
 
 /// Loading / error / data for an [AsyncValue], in big friendly text.
 class AsyncBody<T> extends StatelessWidget {
@@ -404,4 +405,28 @@ Future<bool> confirmAction(
     ),
   );
   return ok == true;
+}
+
+/// "سياسة الخصوصية" link (App Store guideline 5.1.1): opens the policy page
+/// in the browser. Icon + words, full tap height.
+class PrivacyPolicyLink extends ConsumerWidget {
+  const PrivacyPolicyLink({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Center(
+      child: CupertinoButton(
+        minimumSize: const Size(AppDimens.minTapTarget, AppDimens.minTapTarget),
+        onPressed: () => ref.read(urlLauncherProvider)(Uri.parse(AppLinks.privacyPolicy)),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(CupertinoIcons.lock_shield, color: AppColors.primary),
+            SizedBox(width: AppDimens.spaceSm),
+            Text(CommonStrings.privacyPolicy, style: TextStyle(color: AppColors.primary)),
+          ],
+        ),
+      ),
+    );
+  }
 }

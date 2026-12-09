@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../core/widgets.dart';
+import '../../core/telemetry.dart';
 
 /// Published trips, soonest first (drafts are staff-only by rules).
 final publishedTripsProvider = StreamProvider<List<Trip>>((ref) => ref.watch(tripRepositoryProvider).watchPublished());
@@ -50,6 +51,7 @@ Future<void> askOnWhatsapp(BuildContext context, WidgetRef ref, String message) 
     await showMessage(context, GuestStrings.whatsappUnavailable);
     return;
   }
+  ref.read(analyticsProvider).event(AnalyticsEvents.whatsappTap);
   final ok = await ref.read(urlLauncherProvider)(AppLinks.whatsapp(phone, message));
   if (!ok && context.mounted) await showMessage(context, GuestStrings.whatsappFailed);
 }

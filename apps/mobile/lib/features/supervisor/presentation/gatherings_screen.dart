@@ -10,6 +10,7 @@ import '../data/supervisor_actions.dart';
 import '../domain/supervisor_logic.dart';
 import '../supervisor_providers.dart';
 import 'supervisor_widgets.dart';
+import '../../../core/telemetry.dart';
 
 /// التجمعات: "new gathering" on top, then open gatherings, then past ones.
 class GatheringsScreen extends ConsumerWidget {
@@ -187,6 +188,7 @@ class _NewGatheringScreenState extends ConsumerState<NewGatheringScreen> {
 
   void _create(String tripId) {
     final title = _title.text.trim();
+    ref.read(analyticsProvider).event(AnalyticsEvents.gatheringCreated, {'type': _type.name});
     final id = ref.read(supervisorActionsProvider).createGathering(
       tripId,
       type: _type,

@@ -1,0 +1,14 @@
+[
+  {
+    "origin": [
+      "https://class-wings-travel.web.app",
+      "https://class-wings-travel.firebaseapp.com",
+      "https://class-wings-staging.web.app",
+      "https://class-wings-staging.firebaseapp.com",
+      "http://localhost:5050"
+    ],
+    "method": ["GET", "HEAD"],
+    "responseHeader": ["Content-Type", "Content-Length"],
+    "maxAgeSeconds": 3600
+  }
+]

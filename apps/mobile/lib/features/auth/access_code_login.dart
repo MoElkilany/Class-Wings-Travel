@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
+import '../../core/session.dart';
 
 /// A login failure with the Arabic text to show.
 class LoginException implements Exception {
@@ -16,8 +17,9 @@ class LoginException implements Exception {
 }
 
 abstract class AccessCodeLogin {
-  /// Signs in with [phone] (E.164) and [code]. Throws [LoginException].
-  Future<void> signIn({required String phone, required String code});
+  /// Signs in with [phone] (E.164) and [code] and returns the mode signed
+  /// into. Throws [LoginException].
+  Future<MobileRole> signIn({required String phone, required String code});
 
   Future<void> signOut();
 }
@@ -31,7 +33,7 @@ class FirebaseAccessCodeLogin implements AccessCodeLogin {
   final FirebaseAuth _auth;
 
   @override
-  Future<void> signIn({required String phone, required String code}) async {
+  Future<MobileRole> signIn({required String phone, required String code}) async {
     try {
       final res = await _functions.httpsCallable('loginWithAccessCode').call<Map<String, dynamic>>({
         'phone': phone,
@@ -40,6 +42,7 @@ class FirebaseAccessCodeLogin implements AccessCodeLogin {
       final token = res.data['token'];
       if (token is! String) throw const LoginException(LoginStrings.failed);
       await _auth.signInWithCustomToken(token);
+      return res.data['role'] == 'supervisor' ? MobileRole.supervisor : MobileRole.pilgrim;
     } on FirebaseFunctionsException catch (e) {
       throw LoginException(messageFor(e.code, e.details));
     } on FirebaseAuthException catch (e) {

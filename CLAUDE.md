@@ -81,7 +81,7 @@ Dart packages form a **pub workspace** (root `pubspec.yaml`); run `flutter pub g
 | textPrimary | #1F1A24 | main text |
 | textSecondary | #5C5566 | secondary text |
 | success | #1E7B4F | accepted / present / approved |
-| warning | #B26A00 | pending review / excused |
+| warning | #9A5B00 | pending review / excused (darkened from #B26A00 in M10 for 4.5:1 text contrast) |
 | danger | #B3261E | missing / rejected / absent / emergency |
 
 The emergency button is the only red element on its screen.
@@ -204,6 +204,18 @@ Roles live in **Firebase Auth custom claims** (`role`, plus `bookingId`/`tripId`
 - `onTripCompleted` (status → `completed`) pushes "شهادة العمرة جاهزة" to topic `trip_{id}` with `screen: certificate`, which opens ذكرياتي.
 - Tests override `certificateCaptureProvider`, `tempImageFileProvider` and `saveImageProvider` (no raster in widget tests). Show result dialogs only after clearing the busy spinner, or `pumpAndSettle` times out.
 - iOS: `NSPhotoLibraryAddUsageDescription` is set (the share sheet's "حفظ الصورة" crashes without it).
+
+## Hardening & release (M10)
+
+- Release steps, console-only setup (Blaze budget alert, Storage, Auth, App Check registration, CORS, first owner) and the staging end-to-end script: `docs/release/RELEASE.md`. Store texts, asset list and data-safety answers: `docs/release/store-listing.md`.
+- Projects: production `class-wings-travel` (alias `default`), staging `class-wings-staging` (alias `staging`). `./scripts/firebase-project-setup.sh <project-id> <alias>` (idempotent) adds the alias + hosting targets (`<id>` dashboard, `<id>-family` family), creates the Firestore DB in europe-west1, the family site and the three apps, and generates `apps/{mobile,dashboard}/lib/firebase_options_<alias>.dart` (`scripts/write-firebase-options.mjs`). Builds pick the project with `--dart-define=FIREBASE_ENV=staging` (core `firebaseEnvironment` / `isStagingBuild`); `EnvironmentBadge` shows emulators / staging / production.
+- App Check (core `FirebaseBootstrap._activateAppCheck`): skipped on emulators; debug providers in debug builds (`APP_CHECK_DEBUG_TOKEN` optional); release uses App Attest with DeviceCheck fallback, Play Integrity, and reCAPTCHA v3 on web only if `RECAPTCHA_SITE_KEY` is set. Activation failures are logged, never block startup. **Enforcement stays off** until console metrics are clean (decision: wire, don't enforce).
+- Telemetry (mobile only, `lib/core/telemetry.dart`): Crashlytics + Analytics collection is off in emulator and debug builds. `analyticsProvider` (`AppAnalytics`; `NoopAnalytics` in tests, `RecordingAnalytics` in the harness). Events carry no personal data: `login` (+ `mode` user property), `whatsapp_tap`, `document_uploaded {type}`, `certificate_shared`, `certificate_saved`, `family_link_shared`, `gathering_created {type}`, `milestone_recorded {key}`, `broadcast_sent`. `AccessCodeLogin.signIn` returns the `MobileRole` (callable returns `role`). The dashboard (web) has no Crashlytics.
+- Native: Android applies the Crashlytics Gradle plugin and signs release with `android/key.properties` when present (else the debug key). iOS `Release` uses `Runner/RunnerRelease.entitlements` (aps-environment production, App Attest production); Debug/Profile keep development. A `[Crashlytics] Upload dSYMs` phase runs on Release only.
+- **CocoaPods:** Firebase stopped publishing pods after Oct 2026, so FlutterFire's 12.19.3 isn't available for every pod; `ios/Podfile` pins `$FirebaseSDKVersion = '12.19.0'`. Move iOS to Swift Package Manager before the next Firebase upgrade. `pod install` needs `LANG=en_US.UTF-8`.
+- Privacy policy: `family_page/privacy.html`, served at `/privacy` on the family site (rewrite before `**`), linked in-app by `PrivacyPolicyLink` (login tab, both حسابي screens) via `AppLinks.privacyPolicy`. Company details are `[placeholders]` until the owner provides them.
+- Storage CORS for the dashboard: `storage.cors.json` (apply with `gcloud storage buckets update … --cors-file`).
+- UI audit: body text ≥ 17 everywhere (tab labels 12 are the iOS convention); `warning` darkened to #9A5B00 for 4.5:1 text contrast; the milestone delete button got a word next to its icon. Counts and money use Western digits while dates use Arabic-Indic (left as is).
 
 ## Working agreement
 

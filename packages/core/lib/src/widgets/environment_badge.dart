@@ -9,15 +9,19 @@ import '../theme/app_theme.dart';
 /// Shows whether the app talks to the local emulators or real Firebase.
 /// Icon + words (never color alone).
 class EnvironmentBadge extends StatelessWidget {
-  const EnvironmentBadge({super.key, this.emulators});
+  const EnvironmentBadge({super.key, this.emulators, this.staging});
 
   /// Overrides [FirebaseBootstrap.connectedToEmulators] (for tests).
   final bool? emulators;
 
+  /// Overrides [isStagingBuild] (for tests).
+  final bool? staging;
+
   @override
   Widget build(BuildContext context) {
     final onEmulators = emulators ?? FirebaseBootstrap.connectedToEmulators;
-    final color = onEmulators ? AppColors.warning : AppColors.success;
+    final onStaging = !onEmulators && (staging ?? isStagingBuild);
+    final color = onEmulators || onStaging ? AppColors.warning : AppColors.success;
     return Container(
       constraints: const BoxConstraints(minHeight: AppDimens.minTapTarget),
       padding: const EdgeInsets.symmetric(
@@ -33,14 +37,20 @@ class EnvironmentBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            onEmulators ? CupertinoIcons.hammer : CupertinoIcons.cloud,
+            onEmulators
+                ? CupertinoIcons.hammer
+                : onStaging
+                    ? CupertinoIcons.lab_flask
+                    : CupertinoIcons.cloud,
             color: color,
           ),
           const SizedBox(width: AppDimens.spaceSm),
           Text(
             onEmulators
                 ? AppStrings.connectedToEmulators
-                : AppStrings.connectedToFirebase,
+                : onStaging
+                    ? AppStrings.connectedToStaging
+                    : AppStrings.connectedToFirebase,
             style: AppTextStyles.body.copyWith(color: color),
           ),
         ],

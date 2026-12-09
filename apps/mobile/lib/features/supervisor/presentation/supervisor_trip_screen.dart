@@ -7,6 +7,7 @@ import '../../pilgrim/presentation/trip_screen.dart' show AlbumGrid;
 import '../data/supervisor_actions.dart';
 import '../supervisor_providers.dart';
 import 'supervisor_widgets.dart';
+import '../../../core/telemetry.dart';
 
 /// الرحلة: milestone buttons, the album with upload, and a broadcast message.
 class SupervisorTripScreen extends ConsumerWidget {
@@ -61,6 +62,7 @@ class _MilestonesState extends ConsumerState<_Milestones> {
   Future<void> _record(MilestoneKey key, String label) async {
     if (!await confirmAction(context, SupervisorModeStrings.confirmMilestone(label))) return;
     ref.read(supervisorActionsProvider).recordMilestone(widget.tripId, key, label: label);
+    ref.read(analyticsProvider).event(AnalyticsEvents.milestoneRecorded, {'key': key.name});
     if (key == MilestoneKey.custom) _custom.clear();
   }
 
@@ -155,10 +157,17 @@ class _DoneMilestone extends StatelessWidget {
               minimumSize: const Size(AppDimens.minTapTarget, AppDimens.minTapTarget),
               padding: EdgeInsets.zero,
               onPressed: onRemove,
-              child: const Icon(
-                CupertinoIcons.trash,
-                color: AppColors.textSecondary,
-                semanticLabel: SupervisorModeStrings.undoMilestone,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    CupertinoIcons.trash,
+                    color: AppColors.textSecondary,
+                    semanticLabel: SupervisorModeStrings.undoMilestone,
+                  ),
+                  const SizedBox(width: AppDimens.spaceXs),
+                  Text(CommonStrings.delete, style: AppTextStyles.secondary),
+                ],
               ),
             ),
           ],
@@ -202,6 +211,7 @@ class _BroadcastState extends ConsumerState<_Broadcast> {
       await ref.read(supervisorActionsProvider).broadcast(widget.tripId, message);
       _text.clear();
       result = SupervisorModeStrings.broadcastSent;
+      ref.read(analyticsProvider).event(AnalyticsEvents.broadcastSent);
     } on SupervisorActionException catch (e) {
       result = e.offline ? SupervisorModeStrings.broadcastNeedsInternet : SupervisorModeStrings.broadcastFailed;
     }
