@@ -9,7 +9,7 @@ import { getMessaging } from "firebase-admin/messaging";
 import { logger } from "firebase-functions";
 
 /** What a tap opens in the app (apps/mobile push routing). */
-export type PushScreen = "home" | "trip" | "documents" | "visa" | "payments";
+export type PushScreen = "home" | "trip" | "documents" | "visa" | "payments" | "certificate";
 
 export interface PushMessage {
   title: string;

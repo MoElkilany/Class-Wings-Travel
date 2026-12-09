@@ -55,6 +55,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>عشان تصوّر أوراقك (الجواز والصورة) وترفعها للشركة.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>عشان تحفظ شهادة العمرة وصور الرحلة في الصور.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>عشان تختار صورة أوراقك من الصور وترفعها للشركة.</string>
 	<key>UIBackgroundModes</key>

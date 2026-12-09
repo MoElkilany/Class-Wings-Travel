@@ -128,6 +128,7 @@ abstract final class PilgrimLogic {
           'visa' when pilgrimId is String && pilgrimId.isNotEmpty => Routes.pilgrimVisa(pilgrimId),
           'visa' => Routes.pilgrimDocuments,
           'payments' => Routes.pilgrimPayments,
+          'certificate' => Routes.pilgrimMemories,
           _ => Routes.pilgrimHome,
         };
     }

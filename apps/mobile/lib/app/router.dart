@@ -9,9 +9,11 @@ import '../features/guest/presentation/offers_screen.dart';
 import '../features/guest/presentation/trip_details_screen.dart';
 import '../features/guest/presentation/trips_screen.dart';
 import '../features/pilgrim/presentation/account_screens.dart';
+import '../features/pilgrim/presentation/certificate_screen.dart';
 import '../features/pilgrim/presentation/documents_screen.dart';
 import '../features/pilgrim/presentation/emergency_screen.dart';
 import '../features/pilgrim/presentation/home_screen.dart';
+import '../features/pilgrim/presentation/memories_screen.dart';
 import '../features/pilgrim/presentation/pilgrim_shell.dart';
 import '../features/pilgrim/presentation/trip_screen.dart';
 import '../features/pilgrim/presentation/visa_screen.dart';
@@ -149,6 +151,16 @@ final routerProvider = Provider<GoRouter>((ref) {
               routes: [
                 GoRoute(path: 'data', builder: (_, _) => const PilgrimDataScreen()),
                 GoRoute(path: 'payments', builder: (_, _) => const PilgrimPaymentsScreen()),
+                GoRoute(
+                  path: 'memories',
+                  builder: (_, _) => const MemoriesScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'certificate/:pilgrimId',
+                      builder: (_, state) => CertificateScreen(pilgrimId: state.pathParameters['pilgrimId']!),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),

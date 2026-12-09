@@ -22,6 +22,7 @@ export 'src/theme/app_dimens.dart';
 export 'src/theme/app_theme.dart';
 export 'src/utils/access_codes.dart';
 export 'src/utils/booking_helpers.dart';
+export 'src/utils/certificate.dart';
 export 'src/utils/content_helpers.dart';
 export 'src/utils/documents.dart';
 export 'src/utils/finance.dart';

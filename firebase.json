@@ -25,7 +25,10 @@
       "target": "family",
       "public": "family_page",
       "ignore": ["firebase.json", "**/.*", "README.md"],
-      "rewrites": [{ "source": "**", "destination": "/index.html" }]
+      "rewrites": [
+        { "source": "/api/timeline", "function": { "functionId": "getFamilyTimeline", "region": "europe-west1" } },
+        { "source": "**", "destination": "/index.html" }
+      ]
     }
   ],
   "remoteconfig": {

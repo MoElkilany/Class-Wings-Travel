@@ -13,3 +13,4 @@ export { loginWithAccessCode } from "./access/login.js";
 export { onBookingWrite, onPaymentWrite } from "./payments/index.js";
 export { onDocumentWrite } from "./push/index.js";
 export { broadcastToTrip, closeGathering, onGatheringCreate, onMilestoneCreate } from "./activity/index.js";
+export { getFamilyTimeline, onTripCompleted } from "./family/index.js";

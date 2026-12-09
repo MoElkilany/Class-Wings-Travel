@@ -180,7 +180,7 @@ Roles live in **Firebase Auth custom claims** (`role`, plus `bookingId`/`tripId`
 - Server pushes (`functions/src/push`): `sendToUser` never throws and deletes dead tokens. Payment approved (from `onPaymentWrite`), document rejected and visa uploaded (`onDocumentWrite`). FCM has no emulator: inside the Functions emulator messages go to `emulatorPushLog` (rules deny it to clients) and tests assert on it.
 - `PhotoViewer` (core/widgets.dart): zoomable full-screen viewer with its own close button (no implied back). `InfoRow` takes icon + label + value.
 - `file_picker` is on 13.x (file_picker_darwin 2.7.0) for the iOS build.
-- Memories and the certificate on حسابي are shown as "قريباً" (M9). The family-link share uses `AppLinks.familyPage(booking.familyToken)`.
+- Memories and the certificate on حسابي arrived in M9 (see below). The family-link share uses `AppLinks.familyPage(booking.familyToken)`.
 - Functions tests: `PORT_OFFSET=60` currently fails `issueAccessCode` with `internal` (Auth emulator "emulation error"); offset 40 passes (47/47). Use 40 when 20 is busy.
 
 ## Mobile: supervisor mode (M8)
@@ -194,6 +194,16 @@ Roles live in **Firebase Auth custom claims** (`role`, plus `bookingId`/`tripId`
 - Logout caps push cleanup (`PushService.endSession`) at 4 s so it never hangs offline; the token delete stays queued.
 - **Known limits:** supervisors can't read bookings, so pilgrims of a cancelled booking still appear in lists and are marked absent on close. Album upload was checked in widget tests only (the Simulator has no photos/camera).
 - Dev tip: stopping the emulators via a task kill can skip `--export-on-exit` (export fails), losing that session's data; stop them with Ctrl-C in a terminal.
+
+## Family page & certificate (M9)
+
+- Family page (`family_page/index.html`, plain HTML/JS, Cairo 400/700 bundled in `family_page/fonts`): the token is the first path segment (`/{familyToken}`) or `?token=`. It fetches `/api/timeline?token=` — a Hosting rewrite (family target, before `**`) to the HTTP function `getFamilyTimeline` (`functions/src/family`). The function looks the booking up by `familyToken` (404 for unknown or cancelled bookings), and returns only `{trip:{name,type,status,startDate,endDate}, done:[{key,label,at}], upcoming:[{key,label}]}` — no names, phones, passports or money. `Cache-Control: public, max-age=30`. Token pattern `^[A-Za-z0-9_-]{8,64}$` (real tokens are 24 letters/digits; seeds use `_`). The page refreshes every 60 s and on tab focus, keeps the last timeline on screen when offline, shows times in Egypt time (Africa/Cairo) and writes text with `textContent` only. Local test: `--only …,hosting:family` and open `http://localhost:<hosting port from the emulator log>/{token}` (with only the family target running it takes the first hosting port).
+- Fixed milestone keys/labels are duplicated in `functions/src/family/timeline.ts` (`MILESTONES`); keep them in sync with core `MilestoneStrings`/`TripActivityRules`.
+- Certificate: core `CertificateRules` (ready only when `trip.status == completed`; template title/body from `settings/app.certificateTemplate` with `{name}`/`{trip}`; an empty body falls back to a gendered default; Umrah date = earliest `umrah_done` milestone, else trip start; file name `umrah-certificate-<english-name-slug>.png`). `CertificateView` is a fixed 360×450 widget (text scaling off) captured with `RepaintBoundary.toImage(pixelRatio: 3)` → 1080×1350 PNG, shared via share_plus as `image/png` (WhatsApp shows it as a photo) or saved with the system save dialog. The name is printed large above the body, so a custom body should read as a continuation. The logo is a text wordmark (`CertificateStrings.wordmark`) until a logo file exists.
+- ذكرياتي (`/pilgrim/account/memories`) shows this booking's trip only, once it is completed or past its end date: one certificate button per pilgrim on the booking and the trip album. حسابي rows stay disabled ("بعد الرحلة") before that. No cross-booking history (would need claims/login changes).
+- `onTripCompleted` (status → `completed`) pushes "شهادة العمرة جاهزة" to topic `trip_{id}` with `screen: certificate`, which opens ذكرياتي.
+- Tests override `certificateCaptureProvider`, `tempImageFileProvider` and `saveImageProvider` (no raster in widget tests). Show result dialogs only after clearing the busy spinner, or `pumpAndSettle` times out.
+- iOS: `NSPhotoLibraryAddUsageDescription` is set (the share sheet's "حفظ الصورة" crashes without it).
 
 ## Working agreement
 

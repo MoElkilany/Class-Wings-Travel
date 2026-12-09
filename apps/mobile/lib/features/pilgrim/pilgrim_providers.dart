@@ -85,6 +85,13 @@ final tripPhotosProvider = StreamProvider<List<TripPhoto>>((ref) {
       .map((list) => [...list]..sort((a, b) => b.uploadedAt.compareTo(a.uploadedAt)));
 });
 
+/// The trip's milestones (for the certificate's Umrah date).
+final tripMilestonesProvider = StreamProvider<List<Milestone>>((ref) {
+  final id = ref.watch(pilgrimSessionProvider)?.tripId;
+  if (id == null) return Stream.value(const []);
+  return ref.watch(tripActivityRepositoryProvider).milestones(id).watchAll();
+});
+
 /// Documents still to upload across the whole booking.
 final docsNeededProvider = Provider<int>((ref) {
   final pilgrims = ref.watch(myPilgrimsProvider).value ?? const [];

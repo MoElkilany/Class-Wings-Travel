@@ -96,6 +96,7 @@ void main() {
     expect(find.text(PilgrimModeStrings.greeting('أحمد')), findsOneWidget);
 
     await tapTab(tester, MobileTabStrings.account);
+    await tester.scrollUntilVisible(find.text(LoginStrings.logout), 300, scrollable: find.byType(Scrollable).first);
     await tapText(tester, LoginStrings.logout);
     await tester.tap(find.descendant(of: find.byType(CupertinoAlertDialog), matching: find.text(LoginStrings.logout)));
     await tester.pumpAndSettle();

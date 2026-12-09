@@ -175,7 +175,7 @@ async function main(): Promise<void> {
   set("offers/early_bird", { titleAr: "خصم الحجز المبكر", body: "خصم ٢٠٠٠ جنيه على عمرة شعبان", tripId: "trip2", published: true, order: 1, ...by });
   set("settings/app", {
     salesWhatsapp: "+201000000000", embassyPhone: "+966112345678", ambulancePhone: "997",
-    certificateTemplate: { titleAr: "شهادة أداء العمرة", bodyAr: "تشهد شركة كلاس وينجز للسياحة بأن" },
+    certificateTemplate: { titleAr: "شهادة أداء العمرة", bodyAr: "أدّى مناسك العمرة بفضل الله ضمن رحلة {trip}، تقبّل الله منا ومنكم." },
     ...audit("owner1"),
   });
 

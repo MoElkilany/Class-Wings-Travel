@@ -474,7 +474,8 @@ abstract final class SettingsStrings {
   static const certificateSection = 'نص شهادة العمرة';
   static const certificateTitle = 'عنوان الشهادة';
   static const certificateBody = 'نص الشهادة';
-  static const certificateHint = 'اكتب {name} مكان اسم المعتمر و {trip} مكان اسم الرحلة';
+  static const certificateHint =
+      'الاسم بيتكتب كبير فوق النص. تقدر تكتب {name} مكان اسم المعتمر و {trip} مكان اسم الرحلة، ولو سبت النص فاضي هنستخدم نص جاهز.';
   static const invalidDialable = 'اكتب رقم صحيح (أرقام بس، ممكن يبدأ بـ +)';
   static const ownerOnly = 'صاحب الشركة بس اللي يقدر يعدّل الإعدادات';
 }
@@ -685,7 +686,13 @@ abstract final class PilgrimModeStrings {
   static const payments = 'المدفوعات';
   static const memories = 'ذكرياتي';
   static const certificate = 'شهادة العمرة';
-  static const soon = 'قريباً';
+  static const afterTrip = 'بعد الرحلة';
+  static const memoriesAfterTrip = 'ذكرياتك من الرحلة هتظهر هنا بعد ما ترجعوا بالسلامة.';
+  static const certificateNotReady = 'الشهادة هتجهز أول ما الشركة تقفل الرحلة.';
+  static const openCertificate = 'افتح الشهادة';
+  static String certificateFor(String name) => 'شهادة $name';
+  static const shareCertificate = 'ابعت الشهادة';
+  static const certificateFailed = 'مقدرناش نجهّز صورة الشهادة. حاول تاني.';
   static const familyLink = 'رابط العيلة';
   static const familyLinkHint = 'ابعته لأهلك يتابعوا محطات الرحلة';
   static String familyShare(String tripName, String link) =>
@@ -809,4 +816,16 @@ abstract final class MilestoneStrings {
   static const toMadinah = 'في الطريق للمدينة';
   static const hotelMadinah = 'وصلنا فندق المدينة';
   static const returnHome = 'راجعين مصر';
+}
+
+/// The Umrah certificate (M9). The body may use {name} and {trip}.
+abstract final class CertificateStrings {
+  static const wordmark = 'كلاس وينجز للسياحة';
+  static const wordmarkEn = 'CLASS WINGS TRAVEL';
+  static const defaultTitle = 'شهادة إتمام العمرة';
+  static const defaultBodyMale =
+      'تشهد شركة كلاس وينجز للسياحة بأن المعتمر {name} قد أتمّ مناسك العمرة ضمن رحلة {trip}. تقبّل الله منّا ومنكم صالح الأعمال.';
+  static const defaultBodyFemale =
+      'تشهد شركة كلاس وينجز للسياحة بأن المعتمرة {name} قد أتمّت مناسك العمرة ضمن رحلة {trip}. تقبّل الله منّا ومنكم صالح الأعمال.';
+  static String dateLine(String date) => 'بتاريخ $date';
 }

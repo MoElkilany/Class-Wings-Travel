@@ -24,6 +24,8 @@ abstract final class Routes {
   static const pilgrimAccount = '/pilgrim/account';
   static const pilgrimData = '/pilgrim/account/data';
   static const pilgrimPayments = '/pilgrim/account/payments';
+  static const pilgrimMemories = '/pilgrim/account/memories';
+  static String pilgrimCertificate(String pilgrimId) => '/pilgrim/account/memories/certificate/$pilgrimId';
 
   // Supervisor
   static const supervisor = '/supervisor';

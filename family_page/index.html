@@ -2,24 +2,231 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>كلاس وينجز للسياحة</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#2E1A4F">
+  <meta property="og:title" content="تابع رحلة العمرة مع كلاس وينجز">
+  <meta property="og:description" content="محطات الرحلة أول بأول">
+  <title>متابعة الرحلة — كلاس وينجز للسياحة</title>
+  <!--
+    Family page (M9). Opened from the link a pilgrim shares: /{familyToken}.
+    Shows only what getFamilyTimeline returns: trip name, dates, milestones.
+    No names, phones, passports or money ever reach this page.
+  -->
   <style>
-    :root { --primary:#4B1C71; --primary-dark:#2E1A4F; --gold:#B8874A; --bg:#FAF8F5; --text:#1F1A24; --text2:#5C5566; }
+    @font-face { font-family: "Cairo"; src: url("/fonts/Cairo-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Cairo"; src: url("/fonts/Cairo-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+    :root {
+      --primary: #4B1C71; --primary-dark: #2E1A4F; --gold: #B8874A; --gold-text: #8A6230;
+      --bg: #FAF8F5; --surface: #FFFFFF; --text: #1F1A24; --text2: #5C5566;
+      --success: #1E7B4F; --danger: #B3261E; --line: #E9E1D6;
+    }
     * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--text); font-family: "Cairo", system-ui, sans-serif; font-size:18px; line-height:1.6; }
-    header { background:var(--primary-dark); color:#fff; padding:24px 16px; text-align:center; border-bottom:4px solid var(--gold); }
-    header h1 { margin:0; font-size:24px; }
-    main { max-width:560px; margin:0 auto; padding:24px 16px; text-align:center; }
-    p { color:var(--text2); }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: "Cairo", system-ui, sans-serif; font-size: 19px; line-height: 1.6; }
+    header { background: var(--primary-dark); color: #fff; text-align: center; padding: calc(20px + env(safe-area-inset-top)) 16px 20px; border-bottom: 4px solid var(--gold); }
+    .brand { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: .5px; }
+    .brand-en { margin: 2px 0 0; font-size: 12px; letter-spacing: 4px; color: var(--gold); }
+    .subtitle { margin: 6px 0 0; font-size: 17px; opacity: .9; }
+    main { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+    .trip-name { margin: 0 0 6px; font-size: 24px; font-weight: 700; color: var(--primary); }
+    .muted { color: var(--text2); margin: 0; }
+    .status { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-weight: 700; color: var(--gold-text); }
+    .status.done { color: var(--success); }
+    h2 { font-size: 21px; margin: 0 0 12px; color: var(--primary); }
+    ol.timeline { list-style: none; margin: 0; padding: 0; }
+    .step { display: flex; gap: 14px; position: relative; padding-bottom: 18px; }
+    .step:last-child { padding-bottom: 0; }
+    .step:not(:last-child)::after { content: ""; position: absolute; right: 15px; top: 34px; bottom: 0; width: 2px; background: var(--line); }
+    .step.done:not(:last-child)::after { background: var(--gold); }
+    .dot { flex: 0 0 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--line); background: var(--surface); }
+    .step.done .dot { background: var(--success); border-color: var(--success); }
+    .dot svg { width: 18px; height: 18px; }
+    .step-label { margin: 0; font-weight: 700; font-size: 19px; }
+    .step.todo .step-label { color: var(--text2); font-weight: 400; }
+    .step-time { margin: 0; color: var(--text2); font-size: 16px; }
+    .badge { display: inline-block; margin-inline-start: 6px; padding: 0 10px; border-radius: 999px; background: #F3ECE2; color: var(--gold-text); font-size: 14px; font-weight: 700; vertical-align: middle; }
+    .center { text-align: center; }
+    .notice { text-align: center; padding: 28px 18px; }
+    .notice .icon { font-size: 40px; line-height: 1; }
+    .notice p { margin: 10px 0 0; }
+    button { font: inherit; font-weight: 700; min-height: 52px; padding: 0 22px; border-radius: 14px; border: 2px solid var(--primary); background: var(--surface); color: var(--primary); cursor: pointer; }
+    button:active { opacity: .7; }
+    .refresh { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .updated { font-size: 15px; color: var(--text2); margin: 0; }
+    footer { text-align: center; color: var(--text2); font-size: 14px; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <header><h1>كلاس وينجز للسياحة</h1></header>
+  <header>
+    <p class="brand">كلاس وينجز للسياحة</p>
+    <p class="brand-en">CLASS WINGS TRAVEL</p>
+    <p class="subtitle">متابعة رحلة العمرة</p>
+  </header>
+
   <main>
-    <!-- M0 placeholder. M9 adds the milestone timeline via getFamilyTimeline. -->
-    <p>متابعة رحلة العمرة — قريباً</p>
+    <section id="loading" class="card notice">
+      <p class="muted">جاري تحميل الرحلة…</p>
+    </section>
+
+    <section id="problem" class="card notice hidden" role="alert">
+      <div class="icon" aria-hidden="true">⚠️</div>
+      <p id="problem-text"></p>
+      <p><button id="retry" type="button" class="hidden">حاول تاني</button></p>
+    </section>
+
+    <div id="content" class="hidden">
+      <section class="card">
+        <p class="trip-name" id="trip-name"></p>
+        <p class="muted" id="trip-dates"></p>
+        <p class="status" id="trip-status"></p>
+      </section>
+
+      <section class="card">
+        <h2>محطات الرحلة</h2>
+        <ol class="timeline" id="timeline"></ol>
+        <p class="muted center hidden" id="no-steps">لسه مفيش محطات. أول ما المشرف يسجّل محطة هتظهر هنا.</p>
+      </section>
+
+      <section class="card refresh">
+        <p class="updated" id="updated" aria-live="polite"></p>
+        <button id="refresh" type="button">تحديث</button>
+      </section>
+    </div>
   </main>
+
+  <footer>الصفحة دي بتتحدث لوحدها كل دقيقة. الأوقات بتوقيت مصر.</footer>
+
+  <script>
+  (function () {
+    "use strict";
+    var TZ = "Africa/Cairo";
+    var REFRESH_MS = 60 * 1000;
+    var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+    var $ = function (id) { return document.getElementById(id); };
+    var dateFmt = new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", year: "numeric", timeZone: TZ });
+    var stepFmt = new Intl.DateTimeFormat("ar-EG", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: TZ });
+    var clockFmt = new Intl.DateTimeFormat("ar-EG", { hour: "numeric", minute: "2-digit", timeZone: TZ });
+
+    // The token is the first path segment (/{familyToken}); ?token= also works.
+    function readToken() {
+      var seg = location.pathname.split("/").filter(Boolean)[0] || "";
+      var q = new URLSearchParams(location.search).get("token") || "";
+      var t = decodeURIComponent(seg || q).trim();
+      return /^[A-Za-z0-9_-]{8,64}$/.test(t) ? t : "";
+    }
+
+    function show(which) {
+      ["loading", "problem", "content"].forEach(function (id) { $(id).classList.toggle("hidden", id !== which); });
+    }
+
+    function problem(text, canRetry) {
+      $("problem-text").textContent = text;
+      $("retry").classList.toggle("hidden", !canRetry);
+      show("problem");
+    }
+
+    function dayOnly(iso) { return iso ? new Date(iso) : null; }
+
+    function statusText(trip, stepsDone) {
+      var now = new Date();
+      var start = dayOnly(trip.startDate);
+      if (trip.status === "completed") return { text: "الرحلة خلصت — حمدًا لله على السلامة", done: true };
+      // A recorded step means they are on their way, whatever the calendar says.
+      if (start && now < start && !stepsDone) {
+        var days = Math.ceil((start - now) / 86400000);
+        return { text: days <= 1 ? "السفر بكرة إن شاء الله" : "فاضل " + days.toLocaleString("ar-EG") + " يوم على السفر", done: false };
+      }
+      return { text: "الرحلة شغالة دلوقتي", done: false };
+    }
+
+    function step(label, timeText, done, latest) {
+      var li = document.createElement("li");
+      li.className = "step " + (done ? "done" : "todo");
+      var dot = document.createElement("span");
+      dot.className = "dot";
+      if (done) dot.innerHTML = CHECK; // static markup, no data in it
+      var body = document.createElement("div");
+      var p = document.createElement("p");
+      p.className = "step-label";
+      p.textContent = label;
+      if (latest) {
+        var b = document.createElement("span");
+        b.className = "badge";
+        b.textContent = "آخر محطة";
+        p.appendChild(b);
+      }
+      var t = document.createElement("p");
+      t.className = "step-time";
+      t.textContent = timeText;
+      body.appendChild(p);
+      body.appendChild(t);
+      li.appendChild(dot);
+      li.appendChild(body);
+      return li;
+    }
+
+    function render(data) {
+      var trip = data.trip || {};
+      $("trip-name").textContent = trip.name || "رحلة العمرة";
+      var start = dayOnly(trip.startDate), end = dayOnly(trip.endDate);
+      $("trip-dates").textContent = start && end ? "من " + dateFmt.format(start) + " لحد " + dateFmt.format(end) : "";
+      var st = statusText(trip, (data.done || []).length > 0);
+      var status = $("trip-status");
+      status.textContent = st.text;
+      status.classList.toggle("done", st.done);
+
+      var list = $("timeline");
+      list.textContent = "";
+      var done = data.done || [], upcoming = data.upcoming || [];
+      done.forEach(function (m, i) {
+        list.appendChild(step(m.label, stepFmt.format(new Date(m.at)), true, i === done.length - 1));
+      });
+      if (trip.status !== "completed") {
+        upcoming.forEach(function (m) { list.appendChild(step(m.label, "لسه", false, false)); });
+      }
+      $("no-steps").classList.toggle("hidden", list.children.length > 0);
+      $("updated").textContent = "آخر تحديث: " + clockFmt.format(new Date());
+      show("content");
+    }
+
+    var token = readToken();
+    var loaded = false;
+    var busy = false;
+
+    function load() {
+      if (busy) return;
+      busy = true;
+      fetch("/api/timeline?token=" + encodeURIComponent(token), { cache: "no-store" })
+        .then(function (res) {
+          if (res.status === 404 || res.status === 400) throw { kind: "missing" };
+          if (!res.ok) throw { kind: "server" };
+          return res.json();
+        })
+        .then(function (data) { loaded = true; render(data); })
+        .catch(function (e) {
+          if (e && e.kind === "missing") return problem("الرابط ده مش شغال. اتأكد إنه نفس الرابط اللي وصلك من المعتمر، أو اطلب منه يبعته تاني.", false);
+          // Keep showing the last timeline if we had one; just say it's stale.
+          if (loaded) { $("updated").textContent = "مفيش اتصال دلوقتي — هنحاول تاني بعد شوية"; return; }
+          problem(e && e.kind === "server" ? "حصلت مشكلة عندنا. حاول تاني بعد شوية." : "مفيش إنترنت. اتأكد من الاتصال وحاول تاني.", true);
+        })
+        .then(function () { busy = false; });
+    }
+
+    if (!token) {
+      problem("الرابط ناقص. افتح الرابط كامل زي ما وصلك من المعتمر.", false);
+      return;
+    }
+    $("retry").addEventListener("click", function () { show("loading"); load(); });
+    $("refresh").addEventListener("click", load);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+    setInterval(function () { if (!document.hidden) load(); }, REFRESH_MS);
+    load();
+  })();
+  </script>
 </body>
 </html>

@@ -11,6 +11,7 @@ import 'package:class_wings_mobile/features/guest/guest_providers.dart';
 import 'package:class_wings_mobile/features/pilgrim/data/document_picker.dart';
 import 'package:class_wings_mobile/features/pilgrim/data/document_uploader.dart';
 import 'package:class_wings_mobile/features/pilgrim/pilgrim_providers.dart';
+import 'package:class_wings_mobile/features/pilgrim/presentation/certificate_screen.dart';
 import 'package:class_wings_mobile/features/pilgrim/presentation/pilgrim_widgets.dart';
 import 'package:class_wings_mobile/features/push/push_service.dart';
 import 'package:class_wings_mobile/features/supervisor/data/supervisor_actions.dart';
@@ -349,6 +350,11 @@ class Harness {
   List<Trip> supervisorTrips = [trip, trip2];
   List<Pilgrim> tripPilgrims = [pilgrimB, pilgrimA, pilgrimC];
   List<Uint8List> pickedPhotos = const [];
+  Trip myTrip = trip;
+  List<Milestone> tripMilestones = const [];
+  CertificateTemplate certificateTemplate = const CertificateTemplate();
+  bool captureFails = false;
+  final savedImages = <String>[];
 
   Future<void> pump(WidgetTester tester) async {
     tester.view.physicalSize = const Size(430, 932);
@@ -370,14 +376,16 @@ class Harness {
             (ref) => Stream.value(offers.where((o) => o.isLive(DateTime.now())).toList()),
           ),
           publishedGuidesProvider.overrideWith((ref) => Stream.value(guides.where((g) => g.hasContent).toList())),
-          appSettingsProvider.overrideWith((ref) => Stream.value(AppSettings(salesWhatsapp: salesWhatsapp))),
+          appSettingsProvider.overrideWith(
+            (ref) => Stream.value(AppSettings(salesWhatsapp: salesWhatsapp, certificateTemplate: certificateTemplate)),
+          ),
           urlLauncherProvider.overrideWithValue((uri) async {
             launched.add(uri);
             return true;
           }),
           // Pilgrim mode.
           myBookingProvider.overrideWith((ref) => Stream.value(booking)),
-          myTripProvider.overrideWith((ref) => Stream.value(trip)),
+          myTripProvider.overrideWith((ref) => Stream.value(myTrip)),
           myPilgrimsProvider.overrideWith((ref) => Stream.value([pilgrimB, pilgrimA])),
           supervisorProvider.overrideWith(
             (ref, id) => Stream.value(switch (id) {
@@ -390,6 +398,18 @@ class Harness {
           pilgrimDocumentsProvider.overrideWith((ref, id) => Stream.value(docs[id] ?? const {})),
           myPaymentsProvider.overrideWith((ref) => Stream.value(payments)),
           tripPhotosProvider.overrideWith((ref) => Stream.value(const [])),
+          tripMilestonesProvider.overrideWith((ref) => Stream.value(tripMilestones)),
+          certificateCaptureProvider.overrideWithValue((key) async {
+            if (captureFails) throw StateError('no raster in tests');
+            return Uint8List.fromList(const [137, 80, 78, 71]);
+          }),
+          tempImageFileProvider.overrideWithValue(
+            (name, bytes) async => XFile.fromData(bytes, name: name, path: name, mimeType: 'image/png'),
+          ),
+          saveImageProvider.overrideWithValue((name, bytes) async {
+            savedImages.add(name);
+            return true;
+          }),
           fileCacheProvider.overrideWithValue(files),
           documentUploaderProvider.overrideWithValue(uploader),
           documentPickerProvider.overrideWithValue((source, {required allowImages}) async => picked),

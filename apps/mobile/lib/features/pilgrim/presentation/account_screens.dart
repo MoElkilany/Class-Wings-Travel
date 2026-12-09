@@ -5,10 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../app/routes.dart';
+import '../../../core/providers.dart';
 import '../../../core/widgets.dart';
 import '../../auth/access_code_login.dart';
 import '../../push/push_service.dart';
 import '../pilgrim_providers.dart';
+import 'memories_screen.dart';
 import 'pilgrim_widgets.dart';
 
 /// Asks, then ends the session: forgets this device's push token first
@@ -33,12 +35,14 @@ Future<void> confirmLogout(BuildContext context, WidgetRef ref) async {
   await ref.read(accessCodeLoginProvider).signOut();
 }
 
-/// حسابي: my data, payments, memories + certificate (M9), family link, logout.
+/// حسابي: my data, payments, memories + certificate (after the trip), family link, logout.
 class PilgrimAccountScreen extends ConsumerWidget {
   const PilgrimAccountScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final now = ref.watch(clockProvider)();
+    final pilgrims = ref.watch(myPilgrimsProvider).value ?? const <Pilgrim>[];
     return CupertinoPageScaffold(
       navigationBar: const CupertinoNavigationBar(middle: Text(PilgrimModeStrings.accountTitle)),
       child: SafeArea(
@@ -58,8 +62,20 @@ class PilgrimAccountScreen extends ConsumerWidget {
                 label: PilgrimModeStrings.payments,
                 onTap: () => context.go(Routes.pilgrimPayments),
               ),
-              const _Row(icon: CupertinoIcons.photo_on_rectangle, label: PilgrimModeStrings.memories),
-              const _Row(icon: CupertinoIcons.rosette, label: PilgrimModeStrings.certificate),
+              _Row(
+                icon: CupertinoIcons.photo_on_rectangle,
+                label: PilgrimModeStrings.memories,
+                onTap: memoriesOpen(trip, now) ? () => context.go(Routes.pilgrimMemories) : null,
+              ),
+              _Row(
+                icon: CupertinoIcons.rosette,
+                label: PilgrimModeStrings.certificate,
+                onTap: CertificateRules.isReady(trip)
+                    ? () => context.go(
+                          pilgrims.length == 1 ? Routes.pilgrimCertificate(pilgrims.single.id) : Routes.pilgrimMemories,
+                        )
+                    : null,
+              ),
               const SizedBox(height: AppDimens.spaceMd),
               InfoCard(
                 child: Column(
@@ -97,7 +113,7 @@ class PilgrimAccountScreen extends ConsumerWidget {
   }
 }
 
-/// A tappable row; without [onTap] it is shown dimmed with "قريباً".
+/// A tappable row; without [onTap] it is shown dimmed with "بعد الرحلة".
 class _Row extends StatelessWidget {
   const _Row({required this.icon, required this.label, this.onTap});
 
@@ -130,7 +146,7 @@ class _Row extends StatelessWidget {
                     if (enabled)
                       const Icon(CupertinoIcons.chevron_left, color: AppColors.primary)
                     else
-                      Text(PilgrimModeStrings.soon, style: AppTextStyles.secondary),
+                      Text(PilgrimModeStrings.afterTrip, style: AppTextStyles.secondary),
                   ],
                 ),
               ),

@@ -152,7 +152,7 @@ void main() {
     await tapTab(tester, MobileTabStrings.account);
     expect(find.text(Fmt.money(116000)), findsOneWidget);
     expect(find.text(Fmt.money(66000)), findsOneWidget);
-    expect(find.text(PilgrimModeStrings.soon), findsNWidgets(2)); // memories + certificate (M9)
+    expect(find.text(PilgrimModeStrings.afterTrip), findsNWidgets(2)); // memories + certificate wait for the trip end
 
     await tester.scrollUntilVisible(find.byType(BigButton).first, 200);
     await tester.tap(find.widgetWithText(BigButton, PilgrimModeStrings.familyLink));
