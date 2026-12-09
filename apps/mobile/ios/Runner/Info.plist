@@ -53,6 +53,10 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>عشان تصوّر أوراقك (الجواز والصورة) وترفعها للشركة.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>عشان تختار صورة أوراقك من الصور وترفعها للشركة.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

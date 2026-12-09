@@ -38,7 +38,7 @@ final documentTypesProvider = StreamProvider<List<DocumentType>>(
 );
 
 /// Default required documents for a new pilgrim (staff adjust per pilgrim).
-const defaultRequiredDocuments = ['passport', 'photo'];
+const defaultRequiredDocuments = DocumentRules.defaultRequired;
 
 /// The visa is uploaded by staff for every pilgrim, required or not.
-const visaType = 'visa';
+const visaType = DocumentRules.visa;

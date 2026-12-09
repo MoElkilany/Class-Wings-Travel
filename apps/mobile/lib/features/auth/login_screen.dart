@@ -40,9 +40,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _error = null;
     });
     try {
-      await ref
-          .read(accessCodeLoginProvider)
-          .signIn(phone: phone, code: AccessCodeRules.canonical(_code.text));
+      await ref.read(accessCodeLoginProvider).signIn(phone: phone, code: AccessCodeRules.canonical(_code.text));
     } on LoginException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } catch (_) {

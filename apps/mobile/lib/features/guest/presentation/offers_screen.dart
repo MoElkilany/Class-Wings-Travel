@@ -36,9 +36,12 @@ class OffersScreen extends ConsumerWidget {
 }
 
 class OfferCard extends StatelessWidget {
-  const OfferCard({super.key, required this.offer});
+  const OfferCard({super.key, required this.offer, this.showTripLink = true});
 
   final Offer offer;
+
+  /// The "view trip" button (guest pages only; pilgrims stay in their mode).
+  final bool showTripLink;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +78,7 @@ class OfferCard extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: AppDimens.spaceMd),
-                  if (o.tripId != null) ...[
+                  if (showTripLink && o.tripId != null) ...[
                     BigButton(
                       label: GuestStrings.viewTrip,
                       icon: CupertinoIcons.airplane,

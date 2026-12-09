@@ -39,10 +39,7 @@ class UpdateScreen extends ConsumerWidget {
                     ),
                     if (d.currentVersion.isNotEmpty) ...[
                       const SizedBox(height: AppDimens.spaceSm),
-                      Text(
-                        '${UpdateStrings.currentVersion}: ${d.currentVersion}',
-                        style: AppTextStyles.secondary,
-                      ),
+                      Text('${UpdateStrings.currentVersion}: ${d.currentVersion}', style: AppTextStyles.secondary),
                     ],
                     const SizedBox(height: AppDimens.spaceLg),
                     if (d.storeUrl.isEmpty)
@@ -99,10 +96,7 @@ class _UpdatePromptGateState extends ConsumerState<UpdatePromptGate> {
         title: Text(UpdateStrings.optionalTitle, style: AppTextStyles.navTitle),
         content: Text(d.message, style: AppTextStyles.body),
         actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text(UpdateStrings.later),
-          ),
+          CupertinoDialogAction(onPressed: () => Navigator.of(ctx).pop(false), child: const Text(UpdateStrings.later)),
           if (d.storeUrl.isNotEmpty)
             CupertinoDialogAction(
               isDefaultAction: true,

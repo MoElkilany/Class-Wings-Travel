@@ -13,13 +13,17 @@ abstract final class Routes {
   static const guestGuide = '/guest/guide';
   static const guestLogin = '/guest/login';
 
-  // Pilgrim (M7 fills these in)
+  // Pilgrim
   static const pilgrim = '/pilgrim';
   static const pilgrimHome = '/pilgrim/home';
+  static const pilgrimEmergency = '/pilgrim/home/emergency';
   static const pilgrimTrip = '/pilgrim/trip';
   static const pilgrimDocuments = '/pilgrim/documents';
+  static String pilgrimVisa(String pilgrimId) => '/pilgrim/documents/visa/$pilgrimId';
   static const pilgrimGuide = '/pilgrim/guide';
   static const pilgrimAccount = '/pilgrim/account';
+  static const pilgrimData = '/pilgrim/account/data';
+  static const pilgrimPayments = '/pilgrim/account/payments';
 
   // Supervisor (M8 fills these in)
   static const supervisor = '/supervisor';

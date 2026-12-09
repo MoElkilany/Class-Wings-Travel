@@ -3,7 +3,7 @@ import 'package:class_wings_core/class_wings_core.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'providers.dart';
+import 'file_cache.dart';
 
 /// Loading / error / data for an [AsyncValue], in big friendly text.
 class AsyncBody<T> extends StatelessWidget {
@@ -182,8 +182,17 @@ class InfoRow extends StatelessWidget {
         children: [
           Icon(icon, color: AppColors.gold, size: 22),
           const SizedBox(width: AppDimens.spaceSm),
-          Text('$label: ', style: AppTextStyles.secondary),
-          Expanded(child: Text(value, style: AppTextStyles.body)),
+          // One wrapping text, so a long label or value never overflows.
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '$label: ', style: AppTextStyles.secondary),
+                  TextSpan(text: value, style: AppTextStyles.body),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -225,37 +234,133 @@ class CoverImage extends StatelessWidget {
   }
 }
 
-/// Image from a Storage path (guides, offers), resolved to a download URL.
-/// The path is the cache key, so files (never overwritten) stay cached.
+/// Image from a Storage path, kept on the device by [FileCache] so it shows
+/// offline. [version] changes when a file at the same path is replaced.
 class StorageImage extends ConsumerWidget {
-  const StorageImage({super.key, required this.path, this.height, this.fit = BoxFit.cover});
+  const StorageImage({
+    super.key,
+    required this.path,
+    this.version = '',
+    this.height,
+    this.width = double.infinity,
+    this.fit = BoxFit.cover,
+    this.cacheWidth,
+  });
 
   final String path;
+  final String version;
   final double? height;
+  final double width;
   final BoxFit fit;
+
+  /// Decode at this width (pixels), for thumbnails.
+  final int? cacheWidth;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final url = ref.watch(storageUrlProvider(path));
-    final box = SizedBox(
-      height: height ?? 200,
-      width: double.infinity,
-      child: const Center(child: CupertinoActivityIndicator()),
+    final file = ref.watch(cachedFileProvider((path, version)));
+    final h = height ?? 200;
+    final broken = SizedBox(
+      height: h,
+      width: width,
+      child: const Center(child: Icon(CupertinoIcons.photo, size: 48, color: AppColors.textSecondary)),
     );
-    return url.when(
-      loading: () => box,
-      error: (_, _) => SizedBox(
-        height: height ?? 200,
-        child: const Center(child: Icon(CupertinoIcons.photo, size: 48, color: AppColors.textSecondary)),
+    return file.when(
+      loading: () => SizedBox(
+        height: h,
+        width: width,
+        child: const Center(child: CupertinoActivityIndicator()),
       ),
-      data: (u) => CachedNetworkImage(
-        imageUrl: u,
-        cacheKey: path,
+      error: (_, _) => broken,
+      data: (f) => Image.file(
+        f,
         height: height,
-        width: double.infinity,
+        width: width,
         fit: fit,
-        placeholder: (_, _) => box,
-        errorWidget: (_, _, _) => const Icon(CupertinoIcons.photo, size: 48),
+        cacheWidth: cacheWidth,
+        errorBuilder: (_, _, _) => broken,
+      ),
+    );
+  }
+}
+
+/// Full-screen, zoomable photos with swipe between them (album, receipts).
+class PhotoViewer extends StatefulWidget {
+  const PhotoViewer({super.key, required this.photos, this.initialIndex = 0, this.title});
+
+  /// `(path, version)` of each photo.
+  final List<(String, String)> photos;
+  final int initialIndex;
+  final String? title;
+
+  static Future<void> open(BuildContext context, List<(String, String)> photos, {int index = 0, String? title}) =>
+      Navigator.of(context, rootNavigator: true).push(
+        CupertinoPageRoute<void>(
+          fullscreenDialog: true,
+          builder: (_) => PhotoViewer(photos: photos, initialIndex: index, title: title),
+        ),
+      );
+
+  @override
+  State<PhotoViewer> createState() => _PhotoViewerState();
+}
+
+class _PhotoViewerState extends State<PhotoViewer> {
+  late final _controller = PageController(initialPage: widget.initialIndex);
+  late int _index = widget.initialIndex;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final n = widget.photos.length;
+    return CupertinoPageScaffold(
+      backgroundColor: const Color(0xFF000000),
+      navigationBar: CupertinoNavigationBar(
+        // Light text on the black viewer; the close button replaces the
+        // automatic "cancel" of a full-screen dialog.
+        automaticallyImplyLeading: false,
+        backgroundColor: const Color(0xCC000000),
+        border: null,
+        middle: Text(
+          widget.title ?? (n > 1 ? PilgrimModeStrings.photoOf(_index + 1, n) : ''),
+          style: const TextStyle(color: AppColors.surface),
+        ),
+        trailing: CupertinoButton(
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(AppDimens.minTapTarget, AppDimens.minTapTarget),
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(CupertinoIcons.xmark_circle_fill, color: AppColors.surface),
+              SizedBox(width: AppDimens.spaceXs),
+              Text(CommonStrings.close, style: TextStyle(color: AppColors.surface)),
+            ],
+          ),
+        ),
+      ),
+      child: SafeArea(
+        child: PageView.builder(
+          controller: _controller,
+          itemCount: n,
+          onPageChanged: (i) => setState(() => _index = i),
+          itemBuilder: (_, i) => InteractiveViewer(
+            maxScale: 5,
+            child: Center(
+              child: StorageImage(
+                path: widget.photos[i].$1,
+                version: widget.photos[i].$2,
+                height: double.infinity,
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -1,7 +1,7 @@
 import { after, before, describe } from "node:test";
 import type { RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import {
-  collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, query,
+  collection, collectionGroup, deleteDoc, deleteField, doc, getDoc, getDocs, query,
   serverTimestamp, setDoc, updateDoc, where,
 } from "firebase/firestore";
 
@@ -224,6 +224,13 @@ describe("pilgrim documents", () => {
     (c) => setDoc(doc(db(c), "pilgrims/p2/documents/photo"), { type: "photo", ...pilgrimUpload }));
   write("re-upload rejected document", ["pilgrim"],
     (c) => updateDoc(doc(db(c), "pilgrims/p1/documents/passport"), pilgrimUpload));
+  // Exactly what the app's PilgrimRepository.submitDocument writes on a re-upload.
+  write("re-upload rejected document, clearing the reason (app shape)", ["pilgrim"],
+    (c) => updateDoc(doc(db(c), "pilgrims/p1/documents/passport"), { ...pilgrimUpload, rejectReason: deleteField() }));
+  write("pilgrim re-upload that changes the type", [],
+    (c) => updateDoc(doc(db(c), "pilgrims/p1/documents/passport"), { ...pilgrimUpload, type: "visa" }));
+  write("pilgrim re-upload with an audit stamp field", [],
+    (c) => updateDoc(doc(db(c), "pilgrims/p1/documents/passport"), { ...pilgrimUpload, updatedBy: "pilUid1" }));
   write("pilgrim re-uploads accepted document (visa)", [],
     (c) => updateDoc(doc(db(c), "pilgrims/p1/documents/visa"), { ...pilgrimUpload, filePath: "x.pdf" }));
   write("staff uploads a document (stamped)", ["owner", "sales"],
@@ -398,5 +405,10 @@ describe("settings, users, authCodes, fcmTokens", () => {
   read("read own fcm tokens", ["pilgrim"], (c) => getDocs(collection(db(c), "fcmTokens/pilUid1/tokens")));
   write("register own fcm token", ["owner", "accountant", "sales", "supervisor", "otherSupervisor", "pilgrim"],
     (c, who) => setDoc(doc(db(c), `fcmTokens/${uidOf(who) || "guest"}/tokens/t`), { platform: "ios" }));
+  write("remove own fcm token (logout)", ["pilgrim"],
+    (c) => deleteDoc(doc(db(c), "fcmTokens/pilUid1/tokens/tok1")));
+  read("read another user's fcm tokens", [], (c) => getDocs(collection(db(c), "fcmTokens/someoneElse/tokens")));
+  write("remove another user's fcm token", [],
+    (c) => deleteDoc(doc(db(c), "fcmTokens/someoneElse/tokens/x")));
   write("unknown collection", [], (c) => setDoc(doc(db(c), "random/x"), { a: 1 }));
 });

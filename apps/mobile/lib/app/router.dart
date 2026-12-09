@@ -8,6 +8,13 @@ import '../features/guest/presentation/guide_screens.dart';
 import '../features/guest/presentation/offers_screen.dart';
 import '../features/guest/presentation/trip_details_screen.dart';
 import '../features/guest/presentation/trips_screen.dart';
+import '../features/pilgrim/presentation/account_screens.dart';
+import '../features/pilgrim/presentation/documents_screen.dart';
+import '../features/pilgrim/presentation/emergency_screen.dart';
+import '../features/pilgrim/presentation/home_screen.dart';
+import '../features/pilgrim/presentation/pilgrim_shell.dart';
+import '../features/pilgrim/presentation/trip_screen.dart';
+import '../features/pilgrim/presentation/visa_screen.dart';
 import '../features/shell/mode_placeholders.dart';
 import '../features/shell/tab_shell.dart';
 import '../features/startup/splash_screen.dart';
@@ -110,15 +117,43 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
 
-      // ---- pilgrim (placeholders until M7; the guide already works) ----
+      // ---- pilgrim ----
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => TabShell(shell: shell, items: ModeTabs.pilgrim),
+        builder: (_, _, shell) => PilgrimShell(
+          child: TabShell(shell: shell, items: ModeTabs.pilgrim),
+        ),
         branches: [
-          _branch(_placeholder(Routes.pilgrimHome, ModeTabs.pilgrim[0])),
-          _branch(_placeholder(Routes.pilgrimTrip, ModeTabs.pilgrim[1])),
-          _branch(_placeholder(Routes.pilgrimDocuments, ModeTabs.pilgrim[2])),
+          _branch(
+            GoRoute(
+              path: Routes.pilgrimHome,
+              builder: (_, _) => const PilgrimHomeScreen(),
+              routes: [GoRoute(path: 'emergency', builder: (_, _) => const EmergencyScreen())],
+            ),
+          ),
+          _branch(GoRoute(path: Routes.pilgrimTrip, builder: (_, _) => const PilgrimTripScreen())),
+          _branch(
+            GoRoute(
+              path: Routes.pilgrimDocuments,
+              builder: (_, _) => const DocumentsScreen(),
+              routes: [
+                GoRoute(
+                  path: 'visa/:pilgrimId',
+                  builder: (_, state) => VisaScreen(pilgrimId: state.pathParameters['pilgrimId']!),
+                ),
+              ],
+            ),
+          ),
           _branch(_guideRoutes(Routes.pilgrimGuide)),
-          _branch(_account(Routes.pilgrimAccount)),
+          _branch(
+            GoRoute(
+              path: Routes.pilgrimAccount,
+              builder: (_, _) => const PilgrimAccountScreen(),
+              routes: [
+                GoRoute(path: 'data', builder: (_, _) => const PilgrimDataScreen()),
+                GoRoute(path: 'payments', builder: (_, _) => const PilgrimPaymentsScreen()),
+              ],
+            ),
+          ),
         ],
       ),
 

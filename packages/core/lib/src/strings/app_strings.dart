@@ -248,8 +248,7 @@ abstract final class PilgrimStrings {
   static const passport = 'جواز السفر';
   static const passportNumber = 'رقم الجواز';
   static const passportExpiry = 'تاريخ انتهاء الجواز';
-  static const passportWarning =
-      'الجواز بينتهي قبل ٦ شهور من رجوع الرحلة — لازم يتجدد قبل التأشيرة';
+  static const passportWarning = 'الجواز بينتهي قبل ٦ شهور من رجوع الرحلة — لازم يتجدد قبل التأشيرة';
   static const passportOk = 'الجواز صالح';
   static const photo = 'صورة المعتمر';
   static const emergency = 'رقم للطوارئ';
@@ -301,8 +300,7 @@ abstract final class AccessCodeStrings {
   static const revoked = 'الكود ملغي';
   static const boundTo = 'مربوط برقم';
   static const showOnceTitle = 'كود الدخول';
-  static const showOnceNote =
-      'الكود ده بيظهر مرة واحدة بس. ابعته للعميل دلوقتي — لو ضاع اعمل كود جديد.';
+  static const showOnceNote = 'الكود ده بيظهر مرة واحدة بس. ابعته للعميل دلوقتي — لو ضاع اعمل كود جديد.';
   static const sendWhatsapp = 'ابعت على WhatsApp';
   static const copy = 'نسخ';
   static const copied = 'تم النسخ';
@@ -539,12 +537,10 @@ abstract final class GuestStrings {
   static const loginHint = 'ادخل برقم موبايلك وكود الدخول اللي بعتناه لك عشان تشوف حجزك ورحلتك.';
 
   /// Prefilled WhatsApp text for a trip inquiry.
-  static String whatsappTripMessage(String tripName) =>
-      'السلام عليكم، عايز أستفسر عن رحلة "$tripName".';
+  static String whatsappTripMessage(String tripName) => 'السلام عليكم، عايز أستفسر عن رحلة "$tripName".';
 
   /// Prefilled WhatsApp text for an offer inquiry.
-  static String whatsappOfferMessage(String offerTitle) =>
-      'السلام عليكم، عايز أستفسر عن عرض "$offerTitle".';
+  static String whatsappOfferMessage(String offerTitle) => 'السلام عليكم، عايز أستفسر عن عرض "$offerTitle".';
 
   static const whatsappGeneralMessage = 'السلام عليكم، عايز أستفسر عن رحلات العمرة.';
 }
@@ -562,9 +558,8 @@ abstract final class LoginStrings {
   static const invalidPhone = 'اكتب رقم موبايل صحيح، مثلاً 01012345678';
   static const invalidCode = 'الكود ٦ حروف وأرقام، اكتبه زي ما وصلك بالظبط';
   static const wrongCode = 'رقم الموبايل أو الكود غلط. راجعهم وحاول تاني.';
-  static String attemptsLeft(int n) => n == 1
-      ? 'فاضل لك محاولة واحدة، وبعدها الدخول هيتقفل ربع ساعة.'
-      : 'فاضل لك $n محاولات.';
+  static String attemptsLeft(int n) =>
+      n == 1 ? 'فاضل لك محاولة واحدة، وبعدها الدخول هيتقفل ربع ساعة.' : 'فاضل لك $n محاولات.';
   static String locked(int minutes) =>
       'محاولات غلط كتير. الدخول مقفول لمدة $minutes دقيقة، حاول تاني بعدها أو كلّم الشركة.';
   static const revoked = 'الكود ده اتلغى. اطلب كود جديد من الشركة.';
@@ -590,4 +585,130 @@ abstract final class UpdateStrings {
   static const later = 'بعدين';
   static const storeMissing = 'دوّر على "كلاس وينجز" في المتجر وحدّث التطبيق.';
   static const currentVersion = 'نسختك الحالية';
+}
+
+/// Pilgrim mode of the mobile app (M7).
+abstract final class PilgrimModeStrings {
+  // Home
+  static String greeting(String name) => 'أهلاً يا $name';
+  static const greetingNoName = 'أهلاً بيك يا ضيف الرحمن';
+  static String daysToGo(int n) => switch (n) {
+    0 => 'السفر النهارده',
+    1 => 'السفر بكرة',
+    2 => 'باقي يومين على السفر',
+    _ => 'باقي $n يوم على السفر',
+  };
+  static String dayOfTrip(int day, int total) => 'اليوم $day من $total';
+  static const tripEnded = 'الرحلة خلصت — تقبّل الله منا ومنكم';
+  static const nextStep = 'الخطوة الجاية';
+  static String docsNeeded(int n) => n == 1 ? 'فاضل ورقة واحدة لازم ترفعها' : 'فاضل $n ورق لازم ترفعهم';
+  static const docsNeededBody = 'ارفعها من أوراقي عشان نلحق نطلّع التأشيرة.';
+  static const openDocuments = 'افتح أوراقي';
+  static String remainingToPay(String amount) => 'باقي عليك $amount';
+  static const remainingBody = 'ادفع الباقي في مكتب الشركة أو بالتحويل، والدفعة هتظهر هنا بعد ما تتأكد.';
+  static const openPayments = 'شوف المدفوعات';
+  static const visaPending = 'التأشيرة لسه بتتجهز';
+  static const visaPendingBody = 'أول ما تجهز هيوصلك إشعار، وهتلاقيها في أوراقي.';
+  static const visaReady = 'التأشيرة جاهزة';
+  static const visaReadyBody = 'افتحها من أوراقي واحفظها على الموبايل.';
+  static const airportTitle = 'التجمع في المطار';
+  static String airportBody(String time, String place) =>
+      place.isEmpty ? 'ميعاد الطيارة: $time' : 'ميعاد الطيارة: $time\nمكان التجمع: $place';
+  static const allReady = 'كله جاهز';
+  static const allReadyBody = 'كل حاجة تمام. المشرف هيتواصل معاك قبل السفر.';
+  static String today(String title) => 'النهارده: $title';
+  static const todayFallback = 'رحلة مباركة';
+  static const todayFallbackBody = 'لو احتجت أي حاجة كلّم المشرف من تحت.';
+  static const welcomeBack = 'حمدالله على السلامة';
+  static const welcomeBackBody = 'نتمنى تكون الرحلة عجبتك. ذكرياتك والشهادة هتلاقيهم في حسابي.';
+  static const supervisors = 'المشرفين';
+  static const primarySupervisor = 'المشرف';
+  static const backupSupervisor = 'المشرف الاحتياطي';
+  static const noSupervisor = 'المشرف هيتحدد قريباً.';
+  static const saudiNumber = 'الرقم السعودي';
+  static const egyptNumber = 'الرقم المصري';
+  static const call = 'اتصال';
+  static const whatsapp = 'واتساب';
+  static const emergency = 'طوارئ';
+  static const emergencyHint = 'لو في مشكلة أو تهت';
+  static const offers = 'عروضنا';
+  static const loadFailed = 'مقدرناش نحمّل بيانات حجزك. اتأكد من الإنترنت وحاول تاني.';
+  static const bookingMissing = 'مش لاقيين حجزك. كلّم الشركة.';
+
+  // Emergency
+  static const emergencyTitle = 'الطوارئ';
+  static const sos = 'كلّم المشرف حالاً';
+  static const sosHint = 'اتصال مباشر بالمشرف';
+  static const sosUnavailable = 'رقم المشرف مش متاح. كلّم الشركة أو الإسعاف.';
+  static const embassy = 'السفارة المصرية';
+  static const ambulance = 'الإسعاف';
+  static const numberMissing = 'الرقم ده مش متاح لسه.';
+  static const myHotel = 'الفندق بتاعي';
+  static const showToDriver = 'ورّي الكارت ده لأي حد لو تهت';
+  static const noHotel = 'بيانات الفندق لسه مش متاحة.';
+  static const callFailed = 'مقدرناش نفتح الاتصال.';
+
+  // Trip
+  static const openMap = 'افتح في الخريطة';
+  static const shareLocation = 'ابعت اللوكيشن';
+  static const mapFailed = 'مقدرناش نفتح الخريطة.';
+  static const terminal = 'الصالة';
+  static const arriveAt = 'الوصول';
+  static const album = 'ألبوم الرحلة';
+  static const albumEmpty = 'الصور هتظهر هنا أول ما المشرف يرفعها.';
+  static const noTripDetails = 'تفاصيل الرحلة هتظهر هنا قريباً.';
+  static String hotelShare(String name, String address, String link) =>
+      [name, if (address.isNotEmpty) address, link].join('\n');
+
+  // Documents
+  static const documentsTitle = 'أوراقي';
+  static const allDocsDone = 'كل الأوراق المطلوبة اترفعت';
+  static const visaNotYet = 'لسه ماوصلتش';
+  static const openVisa = 'افتح التأشيرة';
+  static const upload = 'ارفع الورقة';
+  static const reupload = 'ارفع تاني';
+  static const uploading = 'جاري الرفع…';
+  static const uploaded = 'اترفعت، وهتتراجع قريباً.';
+  static const uploadFailed = 'الرفع منجحش. اتأكد من الإنترنت وحاول تاني.';
+  static const chooseSource = 'هترفع الورقة منين؟';
+  static const camera = 'صوّر بالكاميرا';
+  static const gallery = 'اختار من الصور';
+  static const files = 'اختار ملف';
+  static const rejectedBecause = 'السبب';
+  static const fileTooBig = 'الملف أكبر من ١٥ ميجا';
+  static const wrongType = 'نوع الملف مش مسموح للورقة دي';
+  static const noPilgrims = 'مفيش معتمرين في الحجز لسه.';
+
+  // Visa
+  static const visaTitle = 'التأشيرة';
+  static const saveToPhone = 'احفظ على الموبايل';
+  static const share = 'مشاركة';
+  static const saved = 'اتحفظت';
+  static const visaOffline = 'التأشيرة لسه ما اتحملتش على الموبايل. افتحها مرة وإنت على الإنترنت.';
+
+  // Account
+  static const accountTitle = 'حسابي';
+  static const myData = 'بياناتي';
+  static const payments = 'المدفوعات';
+  static const memories = 'ذكرياتي';
+  static const certificate = 'شهادة العمرة';
+  static const soon = 'قريباً';
+  static const familyLink = 'رابط العيلة';
+  static const familyLinkHint = 'ابعته لأهلك يتابعوا محطات الرحلة';
+  static String familyShare(String tripName, String link) =>
+      'تابعوا رحلتي "$tripName" مع كلاس وينجز من الرابط ده:\n$link';
+  static const passportExpiresSoon = 'الجواز بينتهي قبل ٦ شهور من رجوع الرحلة — كلّم الشركة';
+  static const emergencyContact = 'رقم الطوارئ';
+  static const total = 'الإجمالي';
+  static const paid = 'المدفوع';
+  static const remaining = 'الباقي';
+  static const history = 'الدفعات';
+  static const noPayments = 'مفيش دفعات مسجلة لسه';
+  static const receipt = 'الإيصال';
+  static const paymentPending = 'تحت المراجعة';
+  static const paymentApproved = 'اتأكدت';
+  static const paymentRejected = 'مرفوضة';
+
+  // Photos
+  static String photoOf(int i, int n) => '$i من $n';
 }

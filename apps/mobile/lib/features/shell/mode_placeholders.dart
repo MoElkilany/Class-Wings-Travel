@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/session.dart';
 import '../../core/widgets.dart';
-import '../auth/access_code_login.dart';
+import '../pilgrim/presentation/account_screens.dart';
 
 /// Stand-in for a pilgrim (M7) or supervisor (M8) tab.
 class ModePlaceholderScreen extends ConsumerWidget {
@@ -16,9 +16,7 @@ class ModePlaceholderScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(sessionProvider).value ?? MobileSession.guest;
-    final welcome = session.role == MobileRole.supervisor
-        ? ModeStrings.supervisorWelcome
-        : ModeStrings.pilgrimWelcome;
+    final welcome = session.role == MobileRole.supervisor ? ModeStrings.supervisorWelcome : ModeStrings.pilgrimWelcome;
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(middle: Text(title)),
       child: SafeArea(
@@ -42,30 +40,9 @@ class ModePlaceholderScreen extends ConsumerWidget {
   }
 }
 
-/// حسابي placeholder: the logout button (the rest arrives in M7/M8).
+/// Supervisor حسابي placeholder: the logout button (the rest arrives in M8).
 class AccountPlaceholderScreen extends ConsumerWidget {
   const AccountPlaceholderScreen({super.key});
-
-  Future<void> _logout(BuildContext context, WidgetRef ref) async {
-    final ok = await showCupertinoDialog<bool>(
-      context: context,
-      builder: (ctx) => CupertinoAlertDialog(
-        content: Text(LoginStrings.confirmLogout, style: AppTextStyles.body),
-        actions: [
-          CupertinoDialogAction(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text(CommonStrings.cancel),
-          ),
-          CupertinoDialogAction(
-            isDestructiveAction: true,
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text(LoginStrings.logout),
-          ),
-        ],
-      ),
-    );
-    if (ok == true) await ref.read(accessCodeLoginProvider).signOut();
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -83,7 +60,7 @@ class AccountPlaceholderScreen extends ConsumerWidget {
               label: LoginStrings.logout,
               icon: CupertinoIcons.square_arrow_right,
               filled: false,
-              onPressed: () => _logout(context, ref),
+              onPressed: () => confirmLogout(context, ref),
             ),
             const SizedBox(height: AppDimens.spaceLg),
             const Center(child: EnvironmentBadge()),

@@ -21,15 +21,7 @@ class DocumentsSection extends ConsumerWidget {
   final List<DocumentType> types;
 
   /// Required types in the configured order, then the visa (always listed).
-  List<DocumentType> get rows {
-    final byKey = {for (final t in types) t.key: t};
-    DocumentType typeFor(String key) => byKey[key] ?? DocumentType(key: key, nameAr: key);
-    final required = pilgrim.requiredDocumentTypes.where((k) => k != visaType).map(typeFor).toList()
-      ..sort((a, b) => a.order.compareTo(b.order));
-    final visa = byKey[visaType] ??
-        const DocumentType(key: visaType, nameAr: DocumentStrings.visa, acceptsImage: false, order: 999);
-    return [...required, visa];
-  }
+  List<DocumentType> get rows => DocumentRules.rowsFor(pilgrim, types);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

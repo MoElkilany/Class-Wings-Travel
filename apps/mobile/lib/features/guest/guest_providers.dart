@@ -6,14 +6,10 @@ import '../../core/providers.dart';
 import '../../core/widgets.dart';
 
 /// Published trips, soonest first (drafts are staff-only by rules).
-final publishedTripsProvider = StreamProvider<List<Trip>>(
-  (ref) => ref.watch(tripRepositoryProvider).watchPublished(),
-);
+final publishedTripsProvider = StreamProvider<List<Trip>>((ref) => ref.watch(tripRepositoryProvider).watchPublished());
 
 /// One trip (published, ongoing or completed — any non-draft is public).
-final tripProvider = StreamProvider.family<Trip?, String>(
-  (ref, id) => ref.watch(tripRepositoryProvider).watch(id),
-);
+final tripProvider = StreamProvider.family<Trip?, String>((ref, id) => ref.watch(tripRepositoryProvider).watch(id));
 
 /// Published, not-expired offers in display order.
 final liveOffersProvider = StreamProvider<List<Offer>>(
@@ -32,8 +28,7 @@ final publishedGuidesProvider = StreamProvider<List<Guide>>(
 );
 
 final guideProvider = Provider.family<AsyncValue<Guide?>, String>(
-  (ref, id) =>
-      ref.watch(publishedGuidesProvider).whenData((guides) => guides.where((g) => g.id == id).firstOrNull),
+  (ref, id) => ref.watch(publishedGuidesProvider).whenData((guides) => guides.where((g) => g.id == id).firstOrNull),
 );
 
 /// Cheapest room price of a trip (the "starts from" figure).

@@ -21,12 +21,7 @@ class VersionConfig {
 /// What the app should do at launch.
 @immutable
 class UpdateDecision {
-  const UpdateDecision({
-    required this.level,
-    this.message = '',
-    this.storeUrl = '',
-    this.currentVersion = '',
-  });
+  const UpdateDecision({required this.level, this.message = '', this.storeUrl = '', this.currentVersion = ''});
 
   static const none = UpdateDecision(level: UpdateLevel.none);
 
@@ -61,11 +56,6 @@ abstract final class VersionPolicy {
     } else if (compare(current, config.latestVersion) < 0) {
       level = UpdateLevel.optional;
     }
-    return UpdateDecision(
-      level: level,
-      message: config.message,
-      storeUrl: config.storeUrl,
-      currentVersion: current,
-    );
+    return UpdateDecision(level: level, message: config.message, storeUrl: config.storeUrl, currentVersion: current);
   }
 }

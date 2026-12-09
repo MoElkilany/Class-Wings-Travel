@@ -1,142 +1,10 @@
-import 'dart:async';
-
 import 'package:class_wings_core/class_wings_core.dart';
-import 'package:class_wings_mobile/app/router.dart';
-import 'package:class_wings_mobile/core/providers.dart';
-import 'package:class_wings_mobile/core/session.dart';
-import 'package:class_wings_mobile/features/auth/access_code_login.dart';
-import 'package:class_wings_mobile/features/guest/guest_providers.dart';
-import 'package:class_wings_mobile/features/update/update_checker.dart';
 import 'package:class_wings_mobile/features/update/update_screen.dart';
 import 'package:class_wings_mobile/features/update/version_policy.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-final trip = Trip(
-  id: 't1',
-  type: TripType.umrah,
-  name: 'عمرة رجب ١٥ يوم',
-  status: TripStatus.published,
-  startDate: DateTime(2027, 1, 10),
-  endDate: DateTime(2027, 1, 24),
-  seats: 40,
-  description: 'رحلة مميزة',
-  prices: const RoomPrices(quad: 45000, triple: 50000, double: 58000),
-  hotels: [
-    Hotel(
-      city: HolyCity.makkah,
-      name: 'فندق الصفوة',
-      addressAr: 'العزيزية',
-      lat: 21.4,
-      lng: 39.8,
-      checkIn: DateTime(2027, 1, 11),
-      checkOut: DateTime(2027, 1, 18),
-    ),
-  ],
-  program: const [
-    ProgramDay(day: 2, title: 'أداء العمرة'),
-    ProgramDay(day: 1, title: 'السفر إلى جدة'),
-  ],
-  supervisorIds: const TripSupervisors(primary: 's1'),
-);
-
-final offers = [
-  Offer(id: 'o1', titleAr: 'خصم الحجز المبكر', body: 'خصم ٢٠٠٠ جنيه', tripId: 't1', published: true),
-  Offer(id: 'old', titleAr: 'عرض منتهي', published: true, validUntil: DateTime(2020, 1, 1)),
-];
-
-const guides = [
-  Guide(
-    id: 'g1',
-    titleAr: 'خطوات العمرة',
-    contentType: GuideContentType.images,
-    files: ['guides/g1/1.jpg'],
-    published: true,
-  ),
-  Guide(id: 'g2', titleAr: 'دليل فاضي', contentType: GuideContentType.images, published: true),
-];
-
-class FakeLogin implements AccessCodeLogin {
-  FakeLogin(this.sessions);
-
-  final StreamController<MobileSession> sessions;
-  final calls = <(String, String)>[];
-  String? failWith;
-
-  @override
-  Future<void> signIn({required String phone, required String code}) async {
-    calls.add((phone, code));
-    if (failWith != null) throw LoginException(failWith!);
-    sessions.add(
-      code.startsWith('S')
-          ? const MobileSession(role: MobileRole.supervisor, uid: 'supervisor_s1', supervisorId: 's1')
-          : const MobileSession(role: MobileRole.pilgrim, uid: 'pilgrim_b1', bookingId: 'b1', tripId: 't1'),
-    );
-  }
-
-  @override
-  Future<void> signOut() async => sessions.add(MobileSession.guest);
-}
-
-class Harness {
-  final sessions = StreamController<MobileSession>.broadcast();
-  late final login = FakeLogin(sessions);
-  final launched = <Uri>[];
-  UpdateDecision decision = UpdateDecision.none;
-  String salesWhatsapp = '+201001234567';
-
-  Future<void> pump(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(430, 932);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    addTearDown(sessions.close);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          startupProvider.overrideWith((ref) async => decision),
-          sessionProvider.overrideWith((ref) async* {
-            yield MobileSession.guest;
-            yield* sessions.stream;
-          }),
-          accessCodeLoginProvider.overrideWithValue(login),
-          publishedTripsProvider.overrideWith((ref) => Stream.value([trip])),
-          tripProvider.overrideWith((ref, id) => Stream.value(id == trip.id ? trip : null)),
-          liveOffersProvider.overrideWith(
-            (ref) => Stream.value(offers.where((o) => o.isLive(DateTime.now())).toList()),
-          ),
-          publishedGuidesProvider.overrideWith(
-            (ref) => Stream.value(guides.where((g) => g.hasContent).toList()),
-          ),
-          appSettingsProvider.overrideWith((ref) => Stream.value(AppSettings(salesWhatsapp: salesWhatsapp))),
-          urlLauncherProvider.overrideWithValue((uri) async {
-            launched.add(uri);
-            return true;
-          }),
-        ],
-        child: Consumer(
-          builder: (context, ref, _) =>
-              ClassWingsCupertinoApp(title: 'test', routerConfig: ref.watch(routerProvider)),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
-}
-
-Future<void> tapText(WidgetTester tester, String text) async {
-  final f = find.text(text);
-  await tester.ensureVisible(f.first);
-  await tester.pumpAndSettle();
-  await tester.tap(f.first);
-  await tester.pumpAndSettle();
-}
-
-/// Tab bar label (the tab bar is the last place the label appears).
-Future<void> tapTab(WidgetTester tester, String label) async {
-  await tester.tap(find.descendant(of: find.byType(CupertinoTabBar), matching: find.text(label)));
-  await tester.pumpAndSettle();
-}
+import 'harness.dart';
 
 void main() {
   testWidgets('guest lands on the published trips, RTL, with the guest tabs', (tester) async {
@@ -225,15 +93,14 @@ void main() {
     ]) {
       expect(find.descendant(of: find.byType(CupertinoTabBar), matching: find.text(label)), findsOneWidget);
     }
-    expect(find.text(ModeStrings.pilgrimWelcome), findsOneWidget);
+    expect(find.text(PilgrimModeStrings.greeting('أحمد')), findsOneWidget);
 
     await tapTab(tester, MobileTabStrings.account);
     await tapText(tester, LoginStrings.logout);
-    await tester.tap(
-      find.descendant(of: find.byType(CupertinoAlertDialog), matching: find.text(LoginStrings.logout)),
-    );
+    await tester.tap(find.descendant(of: find.byType(CupertinoAlertDialog), matching: find.text(LoginStrings.logout)));
     await tester.pumpAndSettle();
     expect(find.text(GuestStrings.tripsTitle), findsOneWidget);
+    expect(h.push.ended, 1); // the device token is forgotten before sign-out
   });
 
   testWidgets('a supervisor code lands in supervisor mode', (tester) async {
@@ -293,11 +160,7 @@ void main() {
 
   testWidgets('an optional update prompts once and can be dismissed', (tester) async {
     final h = Harness()
-      ..decision = const UpdateDecision(
-        level: UpdateLevel.optional,
-        message: 'نسخة جديدة',
-        storeUrl: 'https://x.y',
-      );
+      ..decision = const UpdateDecision(level: UpdateLevel.optional, message: 'نسخة جديدة', storeUrl: 'https://x.y');
     await h.pump(tester);
     expect(find.text(UpdateStrings.optionalTitle), findsOneWidget);
     await tapText(tester, UpdateStrings.later);

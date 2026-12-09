@@ -82,8 +82,7 @@ void main() {
   });
 
   group('login error messages', () {
-    String msg(String code, Map<String, Object?> details) =>
-        FirebaseAccessCodeLogin.messageFor(code, details);
+    String msg(String code, Map<String, Object?> details) => FirebaseAccessCodeLogin.messageFor(code, details);
 
     test('wrong code shows the attempts left', () {
       expect(
@@ -145,10 +144,7 @@ void main() {
     });
 
     test('a session error falls back to guest', () {
-      expect(
-        redirectFor(Routes.splash, none, AsyncError(Exception('x'), StackTrace.empty)),
-        Routes.guestTrips,
-      );
+      expect(redirectFor(Routes.splash, none, AsyncError(Exception('x'), StackTrace.empty)), Routes.guestTrips);
     });
   });
 }

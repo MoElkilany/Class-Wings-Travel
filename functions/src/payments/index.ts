@@ -4,6 +4,9 @@
 import { getFirestore } from "firebase-admin/firestore";
 import { onDocumentWritten } from "firebase-functions/v2/firestore";
 
+import { paymentApprovedMessage } from "../push/messages.js";
+import { pilgrimUid, sendToUser } from "../push/send.js";
+
 export interface BookingTotals {
   paid: number;
   remaining: number;
@@ -53,15 +56,18 @@ export function affectsTotals(before: PaymentLike | undefined, after: PaymentLik
   return true;
 }
 
-// Approve, reject, edit or delete a payment → recompute its booking.
-// (Notifying the pilgrim on approval comes with FCM tokens in M7.)
+// Approve, reject, edit or delete a payment → recompute its booking; a newly
+// approved payment also tells the pilgrim (push, after the totals settle).
 export const onPaymentWrite = onDocumentWritten(
   "bookings/{bookingId}/payments/{paymentId}",
   async (event) => {
     const before = event.data?.before.data() as PaymentLike | undefined;
     const after = event.data?.after.data() as PaymentLike | undefined;
     if (!affectsTotals(before, after)) return;
-    await recomputeBookingTotals(event.params.bookingId);
+    const { bookingId } = event.params;
+    await recomputeBookingTotals(bookingId);
+    const msg = paymentApprovedMessage(before, after);
+    if (msg) await sendToUser(pilgrimUid(bookingId), msg);
   },
 );
 

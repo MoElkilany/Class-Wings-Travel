@@ -182,6 +182,31 @@ class PilgrimRepository extends CollectionRepository<Pilgrim> {
         fromJson: PilgrimDocument.fromJson,
         toJson: (d) => d.toJson(),
       );
+
+  /// A pilgrim's own upload (mobile app), written in exactly the shape the
+  /// rules allow: back to `pending`, by `pilgrim`, no audit stamp, and any
+  /// old reject reason removed. [exists] = the document doc already exists.
+  Future<void> submitDocument(
+    String pilgrimId, {
+    required String type,
+    required String filePath,
+    required bool exists,
+  }) {
+    final doc = _db
+        .collection(FirestorePaths.pilgrims)
+        .doc(pilgrimId)
+        .collection(FirestorePaths.documents)
+        .doc(type);
+    final data = <String, Object>{
+      'filePath': filePath,
+      'status': DocumentStatus.pending.name,
+      'uploadedBy': UploadedBy.pilgrim.name,
+      'uploadedAt': FieldValue.serverTimestamp(),
+    };
+    return exists
+        ? doc.update({...data, 'rejectReason': FieldValue.delete()})
+        : doc.set({'type': type, ...data});
+  }
 }
 
 class DocumentTypeRepository extends CollectionRepository<DocumentType> {
@@ -313,6 +338,14 @@ class FcmTokenRepository {
       .collection(FirestorePaths.tokens)
       .doc(token.token)
       .set(token.toJson());
+
+  /// Forget a device (on logout), so its pushes stop.
+  Future<void> remove(String uid, String token) => _db
+      .collection(FirestorePaths.fcmTokens)
+      .doc(uid)
+      .collection(FirestorePaths.tokens)
+      .doc(token)
+      .delete();
 }
 
 /// A payment plus the booking it belongs to (collection-group results).

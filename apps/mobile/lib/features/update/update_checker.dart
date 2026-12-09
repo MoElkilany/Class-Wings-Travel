@@ -97,6 +97,4 @@ class UpdatePromptDismissed extends Notifier<bool> {
   void dismiss() => state = true;
 }
 
-final updatePromptDismissedProvider = NotifierProvider<UpdatePromptDismissed, bool>(
-  UpdatePromptDismissed.new,
-);
+final updatePromptDismissedProvider = NotifierProvider<UpdatePromptDismissed, bool>(UpdatePromptDismissed.new);

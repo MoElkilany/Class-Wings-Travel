@@ -1,12 +1,11 @@
 import 'package:class_wings_core/class_wings_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:pdfx/pdfx.dart';
 
 import '../../../app/routes.dart';
-import '../../../core/providers.dart';
+import '../../../core/file_cache.dart';
 import '../../../core/widgets.dart';
 import '../guest_providers.dart';
 
@@ -99,7 +98,8 @@ class _GuideTile extends StatelessWidget {
   }
 }
 
-/// One guide topic: its pages as zoomable images, or its PDF.
+/// One guide topic: its pages as zoomable images, or its PDF (both kept on
+/// the device by FileCache, so the guide opens offline).
 class GuideScreen extends ConsumerWidget {
   const GuideScreen({super.key, required this.guideId});
 
@@ -138,13 +138,6 @@ class GuideScreen extends ConsumerWidget {
   }
 }
 
-/// PDF bytes of a guide file (≤ 15 MB, the upload limit).
-final _pdfBytesProvider = FutureProvider.autoDispose.family<Uint8List, String>((ref, path) async {
-  final bytes = await ref.watch(storageProvider).ref(path).getData(16 * 1024 * 1024);
-  if (bytes == null) throw StateError('empty file');
-  return bytes;
-});
-
 class _GuidePdf extends ConsumerStatefulWidget {
   const _GuidePdf({required this.path});
 
@@ -165,18 +158,18 @@ class _GuidePdfState extends ConsumerState<_GuidePdf> {
 
   @override
   Widget build(BuildContext context) {
-    final doc = ref.watch(_pdfBytesProvider(widget.path));
+    final doc = ref.watch(cachedFileProvider((widget.path, '')));
     return doc.when(
       loading: () => const Center(child: CupertinoActivityIndicator(radius: 16)),
       error: (_, _) => MessageView(
         icon: CupertinoIcons.doc_text,
         message: GuestStrings.fileFailed,
         actionLabel: GuestStrings.retry,
-        onAction: () => ref.invalidate(_pdfBytesProvider(widget.path)),
+        onAction: () => ref.invalidate(cachedFileProvider((widget.path, ''))),
       ),
-      data: (d) {
+      data: (file) {
         // The controller owns (and closes) the document it opens.
-        _controller ??= PdfControllerPinch(document: PdfDocument.openData(d));
+        _controller ??= PdfControllerPinch(document: PdfDocument.openFile(file.path));
         return PdfViewPinch(controller: _controller!);
       },
     );

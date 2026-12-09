@@ -62,16 +62,8 @@ class _TripBody extends StatelessWidget {
               InfoCard(
                 child: Column(
                   children: [
-                    InfoRow(
-                      icon: CupertinoIcons.airplane,
-                      label: GuestStrings.travel,
-                      value: Fmt.date(t.startDate),
-                    ),
-                    InfoRow(
-                      icon: CupertinoIcons.house_alt,
-                      label: GuestStrings.returnDate,
-                      value: Fmt.date(t.endDate),
-                    ),
+                    InfoRow(icon: CupertinoIcons.airplane, label: GuestStrings.travel, value: Fmt.date(t.startDate)),
+                    InfoRow(icon: CupertinoIcons.house_alt, label: GuestStrings.returnDate, value: Fmt.date(t.endDate)),
                     InfoRow(
                       icon: CupertinoIcons.time,
                       label: GuestStrings.duration,
@@ -91,32 +83,20 @@ class _TripBody extends StatelessWidget {
                 Text(t.description, style: AppTextStyles.body),
               ],
               const SectionTitle(icon: CupertinoIcons.creditcard_fill, title: GuestStrings.pricesTitle),
-              _PriceRow(
-                label: GuestStrings.quadRoom,
-                price: t.prices.quad,
-                icon: CupertinoIcons.person_3_fill,
-              ),
-              _PriceRow(
-                label: GuestStrings.tripleRoom,
-                price: t.prices.triple,
-                icon: CupertinoIcons.person_2_fill,
-              ),
-              _PriceRow(
-                label: GuestStrings.doubleRoom,
-                price: t.prices.double,
-                icon: CupertinoIcons.person_fill,
-              ),
+              _PriceRow(label: GuestStrings.quadRoom, price: t.prices.quad, icon: CupertinoIcons.person_3_fill),
+              _PriceRow(label: GuestStrings.tripleRoom, price: t.prices.triple, icon: CupertinoIcons.person_2_fill),
+              _PriceRow(label: GuestStrings.doubleRoom, price: t.prices.double, icon: CupertinoIcons.person_fill),
               if (t.flights.isNotEmpty) ...[
                 const SectionTitle(icon: CupertinoIcons.airplane, title: GuestStrings.flightsTitle),
-                for (final f in t.flights) _FlightCard(flight: f),
+                for (final f in t.flights) FlightCard(flight: f),
               ],
               if (t.hotels.isNotEmpty) ...[
                 const SectionTitle(icon: CupertinoIcons.building_2_fill, title: GuestStrings.hotelsTitle),
-                for (final h in t.hotels) _HotelCard(hotel: h),
+                for (final h in t.hotels) HotelCard(hotel: h),
               ],
               if (program.isNotEmpty) ...[
                 const SectionTitle(icon: CupertinoIcons.list_number, title: GuestStrings.programTitle),
-                for (final d in program) _ProgramDayTile(day: d),
+                for (final d in program) ProgramDayTile(day: d),
               ],
               const SizedBox(height: AppDimens.spaceLg),
             ],
@@ -153,10 +133,13 @@ class _PriceRow extends StatelessWidget {
   }
 }
 
-class _FlightCard extends StatelessWidget {
-  const _FlightCard({required this.flight});
+/// A flight; [detailed] adds the flight number, arrival and terminal
+/// (pilgrim mode).
+class FlightCard extends StatelessWidget {
+  const FlightCard({super.key, required this.flight, this.detailed = false});
 
   final Flight flight;
+  final bool detailed;
 
   @override
   Widget build(BuildContext context) {
@@ -170,16 +153,23 @@ class _FlightCard extends StatelessWidget {
           children: [
             Text(outbound ? GuestStrings.outbound : GuestStrings.returnFlight, style: AppTextStyles.title),
             InfoRow(icon: CupertinoIcons.airplane, label: TripStrings.airline, value: f.airline),
-            InfoRow(
-              icon: CupertinoIcons.calendar,
-              label: TripStrings.departAt,
-              value: Fmt.dateTime(f.departAt),
-            ),
+            InfoRow(icon: CupertinoIcons.calendar, label: TripStrings.departAt, value: Fmt.dateTime(f.departAt)),
             InfoRow(
               icon: CupertinoIcons.arrow_right_arrow_left,
               label: '${TripStrings.from} / ${TripStrings.to}',
               value: '${f.fromAirport} → ${f.toAirport}',
             ),
+            if (detailed) ...[
+              if (f.flightNumber.isNotEmpty)
+                InfoRow(icon: CupertinoIcons.number, label: TripStrings.flightNumber, value: f.flightNumber),
+              InfoRow(
+                icon: CupertinoIcons.calendar_badge_plus,
+                label: PilgrimModeStrings.arriveAt,
+                value: Fmt.dateTime(f.arriveAt),
+              ),
+              if ((f.terminal ?? '').isNotEmpty)
+                InfoRow(icon: CupertinoIcons.building_2_fill, label: PilgrimModeStrings.terminal, value: f.terminal!),
+            ],
           ],
         ),
       ),
@@ -187,10 +177,12 @@ class _FlightCard extends StatelessWidget {
   }
 }
 
-class _HotelCard extends StatelessWidget {
-  const _HotelCard({required this.hotel});
+/// A hotel; [footer] (pilgrim mode) adds the map / share buttons.
+class HotelCard extends StatelessWidget {
+  const HotelCard({super.key, required this.hotel, this.footer});
 
   final Hotel hotel;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -220,6 +212,7 @@ class _HotelCard extends StatelessWidget {
                 label: GuestStrings.nightsLabel,
                 value: '$nights ${GuestStrings.nights}',
               ),
+            if (footer != null) ...[const SizedBox(height: AppDimens.spaceSm), footer!],
           ],
         ),
       ),
@@ -227,10 +220,12 @@ class _HotelCard extends StatelessWidget {
   }
 }
 
-class _ProgramDayTile extends StatelessWidget {
-  const _ProgramDayTile({required this.day});
+/// One program day; [highlight] marks today (pilgrim mode).
+class ProgramDayTile extends StatelessWidget {
+  const ProgramDayTile({super.key, required this.day, this.highlight = false});
 
   final ProgramDay day;
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -244,7 +239,7 @@ class _ProgramDayTile extends StatelessWidget {
               width: 52,
               height: 52,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: highlight ? AppColors.gold : AppColors.primary, shape: BoxShape.circle),
               child: Text('${day.day}', style: AppTextStyles.title.copyWith(color: AppColors.surface)),
             ),
             const SizedBox(width: AppDimens.spaceMd),
