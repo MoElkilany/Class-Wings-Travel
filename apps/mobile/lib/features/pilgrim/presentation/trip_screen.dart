@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/widgets.dart';
 import '../../guest/presentation/trip_details_screen.dart';
 import '../domain/pilgrim_logic.dart';
+import '../../../core/providers.dart';
 import '../pilgrim_providers.dart';
-import 'home_screen.dart';
 import 'pilgrim_widgets.dart';
 
 /// رحلتي: flights, hotels (map + share location), daily program, album.
@@ -68,7 +68,7 @@ class PilgrimTripScreen extends ConsumerWidget {
                 if (photos.isEmpty)
                   Text(PilgrimModeStrings.albumEmpty, style: AppTextStyles.secondary)
                 else
-                  _AlbumGrid(photos: photos),
+                  AlbumGrid(photos: photos),
                 const SizedBox(height: AppDimens.spaceLg),
               ],
             );
@@ -79,8 +79,9 @@ class PilgrimTripScreen extends ConsumerWidget {
   }
 }
 
-class _AlbumGrid extends StatelessWidget {
-  const _AlbumGrid({required this.photos});
+/// Three-column album; a tap opens the zoomable viewer.
+class AlbumGrid extends StatelessWidget {
+  const AlbumGrid({super.key, required this.photos});
 
   final List<TripPhoto> photos;
 

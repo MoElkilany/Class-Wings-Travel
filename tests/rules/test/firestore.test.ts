@@ -1,7 +1,7 @@
 import { after, before, describe } from "node:test";
 import type { RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import {
-  collection, collectionGroup, deleteDoc, deleteField, doc, getDoc, getDocs, query,
+  collection, collectionGroup, deleteDoc, deleteField, doc, getDoc, getDocs, or, query,
   serverTimestamp, setDoc, updateDoc, where,
 } from "firebase/firestore";
 
@@ -49,10 +49,21 @@ const db = (ctx: { firestore(): unknown }) => ctx.firestore() as ReturnType<type
 describe("trips", () => {
   read("read published trip", ["guest", ...STAFF, "supervisor", "otherSupervisor", "pilgrim"],
     (c) => getDoc(doc(db(c), "trips/trip1")));
-  read("read draft trip", STAFF, (c) => getDoc(doc(db(c), "trips/tripDraft")));
   read("guest lists published trips", ["guest", ...STAFF, "supervisor", "otherSupervisor", "pilgrim"],
     (c) => getDocs(query(collection(db(c), "trips"), where("status", "==", "published"))));
   read("list all trips (incl. drafts)", STAFF, (c) => getDocs(collection(db(c), "trips")));
+  read("read own draft trip (assigned supervisor)", [...STAFF, "supervisor"], (c) => getDoc(doc(db(c), "trips/tripDraft")));
+  // The app's "my trips" query (TripRepository.watchForSupervisor) for sup1.
+  read("list sup1's trips (primary or backup, drafts too)", [...STAFF, "supervisor"],
+    (c) => getDocs(query(collection(db(c), "trips"), or(
+      where("supervisorIds.primary", "==", "sup1"),
+      where("supervisorIds.backup", "==", "sup1"),
+    ))));
+  read("list sup3's trips", [...STAFF, "otherSupervisor"],
+    (c) => getDocs(query(collection(db(c), "trips"), or(
+      where("supervisorIds.primary", "==", "sup3"),
+      where("supervisorIds.backup", "==", "sup3"),
+    ))));
 
   write("create trip", ["owner", "sales"],
     (c, who) => setDoc(doc(db(c), `trips/new_${who}`), { ...trip("draft", "sup1"), ...stamp(who) }));
@@ -303,6 +314,18 @@ describe("gatherings and attendance", () => {
     }));
   write("undo attendance (delete)", ["owner", "supervisor"],
     (c) => deleteDoc(doc(db(c), "trips/trip1/gatherings/g1/attendance/p1")));
+  write("mark excused", ["owner", "supervisor"],
+    (c) => setDoc(doc(db(c), "trips/trip1/gatherings/g1/attendance/p2"), {
+      status: "excused", markedBy: "sup1", markedAt: serverTimestamp(),
+    }));
+  write("mark with a client clock (not server time)", ["owner"],
+    (c) => setDoc(doc(db(c), "trips/trip1/gatherings/g1/attendance/p2"), {
+      status: "present", markedBy: "sup1", markedAt: new Date(),
+    }));
+  write("mark attendance on another trip", ["owner"],
+    (c) => setDoc(doc(db(c), "trips/trip3/gatherings/g3/attendance/p3"), {
+      status: "present", markedBy: "sup1", markedAt: serverTimestamp(),
+    }));
   read("read attendance of own trip", [...STAFF, "pilgrim", "supervisor"],
     (c) => getDocs(collection(db(c), "trips/trip1/gatherings/g1/attendance")));
 });
@@ -316,6 +339,15 @@ describe("milestones and photos", () => {
   write("add milestone", ["owner", "supervisor"],
     (c) => setDoc(doc(db(c), "trips/trip1/milestones/new"), {
       key: "arrived_jeddah", labelAr: "وصلنا جدة", at: serverTimestamp(), createdBy: "sup1",
+    }));
+  write("record a fixed milestone by its key id (second supervisor rewrites it)", ["owner", "supervisor"],
+    (c) => setDoc(doc(db(c), "trips/trip1/milestones/m1"), {
+      key: "airport", labelAr: "في المطار", at: serverTimestamp(), createdBy: "sup1",
+    }));
+  write("remove milestone", ["owner", "supervisor"], (c) => deleteDoc(doc(db(c), "trips/trip1/milestones/m1")));
+  write("add milestone to another trip", ["owner"],
+    (c) => setDoc(doc(db(c), "trips/trip3/milestones/new"), {
+      key: "airport", labelAr: "في المطار", at: serverTimestamp(), createdBy: "sup1",
     }));
   read("read album photo", [...STAFF, "pilgrim", "supervisor"],
     (c) => getDoc(doc(db(c), "trips/trip1/photos/ph1")));

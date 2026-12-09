@@ -118,7 +118,7 @@ void main() {
     ]) {
       expect(find.descendant(of: find.byType(CupertinoTabBar), matching: find.text(label)), findsOneWidget);
     }
-    expect(find.text(ModeStrings.supervisorWelcome), findsOneWidget);
+    expect(find.text(SupervisorModeStrings.newGathering), findsOneWidget);
   });
 
   testWidgets('login validates input and shows server errors in Arabic', (tester) async {

@@ -27,4 +27,5 @@ export 'src/utils/documents.dart';
 export 'src/utils/finance.dart';
 export 'src/utils/formatters.dart';
 export 'src/utils/phone_numbers.dart';
+export 'src/utils/trip_activity.dart';
 export 'src/widgets/environment_badge.dart';

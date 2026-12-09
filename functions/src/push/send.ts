@@ -1,5 +1,5 @@
 // Push notifications to one user's devices (`fcmTokens/{uid}/tokens/{token}`,
-// written by the mobile app). Topics (`trip_{tripId}`, `offers`) come later.
+// written by the mobile app) or to a topic (`trip_{tripId}`, `offers`).
 //
 // FCM has no emulator: inside the Functions emulator every message is written
 // to `emulatorPushLog` instead of being sent, so tests can check what would go
@@ -70,3 +70,33 @@ export async function sendToUser(uid: string, msg: PushMessage): Promise<number>
 
 /** Whole pounds with thousands separators, e.g. `10,000 ج.م`. */
 export const egp = (amount: number): string => `${amount.toLocaleString("en-US")} ج.م`;
+
+/**
+ * Sends [msg] to everyone subscribed to [topic] (e.g. `trip_{tripId}`).
+ * Never throws. Returns whether FCM accepted it.
+ */
+export async function sendToTopic(topic: string, msg: PushMessage): Promise<boolean> {
+  const data = { screen: msg.screen, ...(msg.data ?? {}) };
+  try {
+    if (inEmulator()) {
+      await getFirestore().collection(EMULATOR_PUSH_LOG).add({
+        topic, title: msg.title, body: msg.body, data, at: FieldValue.serverTimestamp(),
+      });
+      return true;
+    }
+    await getMessaging().send({
+      topic,
+      notification: { title: msg.title, body: msg.body },
+      data,
+      android: { priority: "high", notification: { sound: "default" } },
+      apns: { payload: { aps: { sound: "default" } } },
+    });
+    return true;
+  } catch (e) {
+    logger.warn("topic push failed", { topic, screen: msg.screen, error: String(e) });
+    return false;
+  }
+}
+
+/** The topic every pilgrim of a trip subscribes to (core PushTopics.trip). */
+export const tripTopic = (tripId: string): string => `trip_${tripId}`;

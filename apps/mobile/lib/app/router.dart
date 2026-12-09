@@ -15,9 +15,14 @@ import '../features/pilgrim/presentation/home_screen.dart';
 import '../features/pilgrim/presentation/pilgrim_shell.dart';
 import '../features/pilgrim/presentation/trip_screen.dart';
 import '../features/pilgrim/presentation/visa_screen.dart';
-import '../features/shell/mode_placeholders.dart';
 import '../features/shell/tab_shell.dart';
 import '../features/startup/splash_screen.dart';
+import '../features/supervisor/presentation/gathering_screen.dart';
+import '../features/supervisor/presentation/gatherings_screen.dart';
+import '../features/supervisor/presentation/group_screen.dart';
+import '../features/supervisor/presentation/supervisor_account_screen.dart';
+import '../features/supervisor/presentation/supervisor_shell.dart';
+import '../features/supervisor/presentation/supervisor_trip_screen.dart';
 import '../features/update/update_checker.dart';
 import '../features/update/update_screen.dart';
 import '../features/update/version_policy.dart';
@@ -62,13 +67,6 @@ GoRoute _guideRoutes(String base) => GoRoute(
 );
 
 StatefulShellBranch _branch(GoRoute route) => StatefulShellBranch(routes: [route]);
-
-GoRoute _placeholder(String path, TabItem tab) => GoRoute(
-  path: path,
-  builder: (_, _) => ModePlaceholderScreen(title: tab.label, icon: tab.icon),
-);
-
-GoRoute _account(String path) => GoRoute(path: path, builder: (_, _) => const AccountPlaceholderScreen());
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _RouterRefresh(ref);
@@ -157,14 +155,28 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
 
-      // ---- supervisor (placeholders until M8) ----
+      // ---- supervisor ----
       StatefulShellRoute.indexedStack(
-        builder: (_, _, shell) => TabShell(shell: shell, items: ModeTabs.supervisor),
+        builder: (_, _, shell) => SupervisorShell(
+          child: TabShell(shell: shell, items: ModeTabs.supervisor),
+        ),
         branches: [
-          _branch(_placeholder(Routes.supervisorGatherings, ModeTabs.supervisor[0])),
-          _branch(_placeholder(Routes.supervisorGroup, ModeTabs.supervisor[1])),
-          _branch(_placeholder(Routes.supervisorTrip, ModeTabs.supervisor[2])),
-          _branch(_account(Routes.supervisorAccount)),
+          _branch(
+            GoRoute(
+              path: Routes.supervisorGatherings,
+              builder: (_, _) => const GatheringsScreen(),
+              routes: [
+                GoRoute(path: 'new', builder: (_, _) => const NewGatheringScreen()),
+                GoRoute(
+                  path: ':gatheringId',
+                  builder: (_, state) => GatheringScreen(gatheringId: state.pathParameters['gatheringId']!),
+                ),
+              ],
+            ),
+          ),
+          _branch(GoRoute(path: Routes.supervisorGroup, builder: (_, _) => const GroupScreen())),
+          _branch(GoRoute(path: Routes.supervisorTrip, builder: (_, _) => const SupervisorTripScreen())),
+          _branch(GoRoute(path: Routes.supervisorAccount, builder: (_, _) => const SupervisorAccountScreen())),
         ],
       ),
     ],

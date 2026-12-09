@@ -11,9 +11,11 @@ import 'package:class_wings_mobile/features/guest/guest_providers.dart';
 import 'package:class_wings_mobile/features/pilgrim/data/document_picker.dart';
 import 'package:class_wings_mobile/features/pilgrim/data/document_uploader.dart';
 import 'package:class_wings_mobile/features/pilgrim/pilgrim_providers.dart';
-import 'package:class_wings_mobile/features/pilgrim/presentation/home_screen.dart';
 import 'package:class_wings_mobile/features/pilgrim/presentation/pilgrim_widgets.dart';
 import 'package:class_wings_mobile/features/push/push_service.dart';
+import 'package:class_wings_mobile/features/supervisor/data/supervisor_actions.dart';
+import 'package:class_wings_mobile/features/supervisor/domain/supervisor_logic.dart';
+import 'package:class_wings_mobile/features/supervisor/supervisor_providers.dart';
 import 'package:class_wings_mobile/features/update/update_checker.dart';
 import 'package:class_wings_mobile/features/update/version_policy.dart';
 import 'package:flutter/cupertino.dart';
@@ -131,6 +133,24 @@ final payments = [
   ),
 ];
 
+final pilgrimC = Pilgrim(
+  id: 'p3',
+  bookingId: 'b2',
+  tripId: 't1',
+  fullNameAr: 'إبراهيم حسن',
+  fullNameEn: 'Ibrahim Hassan',
+  gender: Gender.male,
+  birthDate: DateTime(1958, 7, 1),
+  phone: '+201033333333',
+  passportNumber: 'C333',
+  passportExpiry: DateTime(2031, 1, 1),
+  emergencyContact: const EmergencyContact(name: 'سارة', phone: '+201044444444', relation: 'بنته'),
+);
+
+final trip2 = trip.copyWith(id: 't2', name: 'عمرة شعبان', startDate: DateTime(2027, 2, 10), endDate: DateTime(2027, 2, 24));
+
+const supervisorSession = MobileSession(role: MobileRole.supervisor, uid: 'supervisor_s1', supervisorId: 's1');
+
 const pilgrimSession = MobileSession(role: MobileRole.pilgrim, uid: 'pilgrim_b1', bookingId: 'b1', tripId: 't1');
 
 final offers = [
@@ -218,6 +238,97 @@ class FakePush implements PushService {
   Future<Map<String, Object?>?> initialTap() async => null;
 }
 
+/// In-memory supervisor writes; the overridden providers stream its state,
+/// so the screens update like they do on a Firestore snapshot.
+class FakeSupervisorActions implements SupervisorActions {
+  final _changes = StreamController<void>.broadcast();
+  final gatherings = <Gathering>[];
+  final marks = <String, Map<String, Attendance>>{};
+  final milestones = <Milestone>[];
+  final closed = <String>[];
+  final broadcasts = <String>[];
+  final uploads = <int>[];
+  final calls = <String>[];
+  bool offline = false;
+
+  void _changed() => _changes.add(null);
+
+  Stream<T> watch<T>(T Function() read) async* {
+    yield read();
+    yield* _changes.stream.map((_) => read());
+  }
+
+  @override
+  void mark(String tripId, String gatheringId, String pilgrimId, AttendanceStatus? status) {
+    final m = marks.putIfAbsent(gatheringId, () => {});
+    if (status == null) {
+      m.remove(pilgrimId);
+    } else {
+      m[pilgrimId] = Attendance(pilgrimId: pilgrimId, status: status, markedBy: 's1', markedAt: DateTime(2027));
+    }
+    _changed();
+  }
+
+  @override
+  String createGathering(
+    String tripId, {
+    required GatheringType type,
+    required String title,
+    required DateTime scheduledAt,
+    required String locationText,
+  }) {
+    final id = 'g${gatherings.length + 1}';
+    gatherings.add(
+      Gathering(id: id, title: title, type: type, scheduledAt: scheduledAt, locationText: locationText, createdBy: 's1'),
+    );
+    _changed();
+    return id;
+  }
+
+  /// Like the server: unmarked pilgrims of [pilgrims] become absent.
+  List<Pilgrim> pilgrims = const [];
+
+  @override
+  Future<void> closeGathering(String tripId, String gatheringId) async {
+    if (offline) throw const SupervisorActionException(offline: true);
+    closed.add(gatheringId);
+    final m = marks.putIfAbsent(gatheringId, () => {});
+    for (final p in pilgrims) {
+      m.putIfAbsent(p.id, () => Attendance(pilgrimId: p.id, status: AttendanceStatus.absent, markedBy: 's1', markedAt: DateTime(2027)));
+    }
+    final i = gatherings.indexWhere((g) => g.id == gatheringId);
+    gatherings[i] = gatherings[i].copyWith(status: GatheringStatus.closed);
+    _changed();
+  }
+
+  @override
+  void recordMilestone(String tripId, MilestoneKey key, {String? label}) {
+    final id = key == MilestoneKey.custom ? 'c${milestones.length}' : TripActivityRules.milestoneId(key);
+    milestones
+      ..removeWhere((m) => m.id == id)
+      ..add(Milestone(id: id, key: key, labelAr: label ?? TripActivityRules.milestoneLabel(key), at: DateTime(2027), createdBy: 's1'));
+    _changed();
+  }
+
+  @override
+  void removeMilestone(String tripId, String milestoneId) {
+    milestones.removeWhere((m) => m.id == milestoneId);
+    _changed();
+  }
+
+  @override
+  Future<void> uploadPhoto(String tripId, Uint8List jpg) async {
+    if (offline) throw const SupervisorActionException(offline: true);
+    uploads.add(jpg.length);
+  }
+
+  @override
+  Future<void> broadcast(String tripId, String message) async {
+    if (offline) throw const SupervisorActionException(offline: true);
+    broadcasts.add(message);
+  }
+}
+
 class Harness {
   Harness({this.initialSession = MobileSession.guest});
 
@@ -234,6 +345,10 @@ class Harness {
   DateTime now = DateTime(2027, 1, 1, 10);
   Map<String, Map<String, PilgrimDocument>> docs = {};
   PickedDocument? picked;
+  final supervisorActions = FakeSupervisorActions();
+  List<Trip> supervisorTrips = [trip, trip2];
+  List<Pilgrim> tripPilgrims = [pilgrimB, pilgrimA, pilgrimC];
+  List<Uint8List> pickedPhotos = const [];
 
   Future<void> pump(WidgetTester tester) async {
     tester.view.physicalSize = const Size(430, 932);
@@ -281,6 +396,24 @@ class Harness {
           shareProvider.overrideWithValue((p) async => shared.add(p)),
           clockProvider.overrideWithValue(() => now),
           pushServiceProvider.overrideWithValue(push),
+          // Supervisor mode.
+          mySupervisorProfileProvider.overrideWith((ref) => Stream.value(supervisor1)),
+          assignedTripsProvider.overrideWith((ref) => Stream.value(supervisorTrips)),
+          tripPilgrimsProvider.overrideWith(
+            (ref) => Stream.value(SupervisorLogic.sorted(tripPilgrims.where((p) => p.tripId == ref.watch(currentTripIdProvider)))),
+          ),
+          gatheringsProvider.overrideWith(
+            (ref) => supervisorActions.watch(() => SupervisorLogic.orderGatherings(supervisorActions.gatherings)),
+          ),
+          attendanceProvider.overrideWith(
+            (ref, id) => supervisorActions.watch(() => Map.of(supervisorActions.marks[id] ?? const {})),
+          ),
+          milestonesProvider.overrideWith(
+            (ref) => supervisorActions.watch(() => SupervisorLogic.orderMilestones(supervisorActions.milestones)),
+          ),
+          supervisorPhotosProvider.overrideWith((ref) => Stream.value(const [])),
+          supervisorActionsProvider.overrideWithValue(supervisorActions..pilgrims = tripPilgrims),
+          photoPickerProvider.overrideWithValue(({required camera}) async => pickedPhotos),
         ],
         child: Consumer(
           builder: (context, ref, _) => ClassWingsCupertinoApp(title: 'test', routerConfig: ref.watch(routerProvider)),
@@ -302,5 +435,11 @@ Future<void> tapText(WidgetTester tester, String text, {bool contains = false}) 
 /// Tab bar label (the tab bar is the last place the label appears).
 Future<void> tapTab(WidgetTester tester, String label) async {
   await tester.tap(find.descendant(of: find.byType(CupertinoTabBar), matching: find.text(label)));
+  await tester.pumpAndSettle();
+}
+
+/// A button inside the open dialog (its label may also be on the page).
+Future<void> tapDialog(WidgetTester tester, String text) async {
+  await tester.tap(find.descendant(of: find.byType(CupertinoAlertDialog), matching: find.text(text)));
   await tester.pumpAndSettle();
 }

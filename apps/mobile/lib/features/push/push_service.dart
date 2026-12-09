@@ -118,9 +118,13 @@ class FirebasePushService implements PushService {
     _uid = _token = _topic = null;
     await _refresh?.cancel();
     _refresh = null;
+    // Logout must not wait on the network: offline, the token delete only
+    // completes on sync (it stays queued), and the unsubscribe may never answer.
     try {
-      if (topic != null) await _m.unsubscribeFromTopic(topic);
-      if (uid != null && token != null) await _tokens.remove(uid, token);
+      await Future.wait([
+        if (topic != null) _m.unsubscribeFromTopic(topic),
+        if (uid != null && token != null) _tokens.remove(uid, token),
+      ]).timeout(const Duration(seconds: 4));
     } catch (e) {
       debugPrint('Push: session cleanup failed: $e');
     }

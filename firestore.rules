@@ -57,8 +57,16 @@ service cloud.firestore {
           && !incoming().keys().hasAny(['costs', 'summary', 'profit']);
     }
 
+    // A trip's own supervisors read it even as a draft (their "my trips"
+    // query asks for primary == me OR backup == me, with no status filter).
+    function leadsTrip(data) {
+      return isSupervisor()
+          && (data.supervisorIds.primary == mySupervisorId()
+              || data.supervisorIds.get('backup', null) == mySupervisorId());
+    }
+
     match /trips/{tripId} {
-      allow read: if isStaff() || (resource.data.status != 'draft');
+      allow read: if isStaff() || (resource.data.status != 'draft') || leadsTrip(resource.data);
       allow create: if (isOwner() || isSales()) && validTrip() && createStamped();
       allow update: if (isOwner() || isSales()) && validTrip() && stamped();
       allow delete: if isOwner();

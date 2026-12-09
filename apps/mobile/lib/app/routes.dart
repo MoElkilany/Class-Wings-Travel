@@ -25,10 +25,12 @@ abstract final class Routes {
   static const pilgrimData = '/pilgrim/account/data';
   static const pilgrimPayments = '/pilgrim/account/payments';
 
-  // Supervisor (M8 fills these in)
+  // Supervisor
   static const supervisor = '/supervisor';
   static const supervisorGatherings = '/supervisor/gatherings';
   static const supervisorHome = supervisorGatherings;
+  static const supervisorNewGathering = '/supervisor/gatherings/new';
+  static String supervisorGathering(String id) => '/supervisor/gatherings/$id';
   static const supervisorGroup = '/supervisor/group';
   static const supervisorTrip = '/supervisor/trip';
   static const supervisorAccount = '/supervisor/account';

@@ -380,3 +380,28 @@ Future<void> showMessage(BuildContext context, String message) => showCupertinoD
     ],
   ),
 );
+
+/// Yes/cancel question. True only when the user confirms.
+Future<bool> confirmAction(
+  BuildContext context,
+  String message, {
+  String confirmLabel = CommonStrings.confirm,
+  bool destructive = false,
+}) async {
+  final ok = await showCupertinoDialog<bool>(
+    context: context,
+    builder: (ctx) => CupertinoAlertDialog(
+      content: Text(message, style: AppTextStyles.body),
+      actions: [
+        CupertinoDialogAction(onPressed: () => Navigator.of(ctx).pop(false), child: const Text(CommonStrings.cancel)),
+        CupertinoDialogAction(
+          isDefaultAction: !destructive,
+          isDestructiveAction: destructive,
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: Text(confirmLabel),
+        ),
+      ],
+    ),
+  );
+  return ok == true;
+}

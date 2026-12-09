@@ -33,3 +33,6 @@ final urlLauncherProvider = Provider<Future<bool> Function(Uri)>(
   (_) =>
       (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
 );
+
+/// The current time; replaced in tests.
+final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);

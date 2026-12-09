@@ -570,13 +570,6 @@ abstract final class LoginStrings {
   static const confirmLogout = 'هتخرج من حسابك. تقدر تدخل تاني بنفس الرقم والكود. تكمل؟';
 }
 
-/// Placeholder homes until the pilgrim (M7) and supervisor (M8) modes land.
-abstract final class ModeStrings {
-  static const pilgrimWelcome = 'أهلاً بيك يا ضيف الرحمن';
-  static const supervisorWelcome = 'أهلاً بيك يا مشرفنا';
-  static const comingSoon = 'الشاشة دي هتكون جاهزة قريباً.';
-}
-
 abstract final class UpdateStrings {
   static const title = 'تحديث مطلوب';
   static const optionalTitle = 'في تحديث جديد';
@@ -711,4 +704,109 @@ abstract final class PilgrimModeStrings {
 
   // Photos
   static String photoOf(int i, int n) => '$i من $n';
+}
+
+/// Supervisor mode of the mobile app (M8).
+abstract final class SupervisorModeStrings {
+  // Trips
+  static const noTrip = 'مفيش رحلة متسجلة باسمك لسه. كلّم الشركة.';
+  static const loadFailed = 'مقدرناش نحمّل بيانات الرحلة. اتأكد من الإنترنت وحاول تاني.';
+  static const myTrips = 'رحلاتي';
+  static const currentTrip = 'الرحلة الحالية';
+  static const chooseTrip = 'اختار الرحلة';
+
+  // Gatherings list
+  static const gatheringsTitle = 'التجمعات';
+  static const newGathering = 'تجمع جديد';
+  static const noGatherings = 'مفيش تجمعات لسه. اعمل أول تجمع من الزرار اللي فوق.';
+  static const open = 'مفتوح';
+  static const closed = 'خلص';
+  static String presentOf(int present, int total) => 'موجود $present من $total';
+
+  // New gathering
+  static const type = 'نوع التجمع';
+  static const title = 'العنوان';
+  static const titleHint = 'مثلاً: زيارة جبل أحد';
+  static const time = 'الميعاد';
+  static const place = 'المكان';
+  static const placeHint = 'مثلاً: قدام باب الفندق';
+  static const create = 'اعمل التجمع وبلّغ الفوج';
+  static const typeVisit = 'زيارة';
+  static const typeBus = 'أتوبيس';
+  static const typeAirport = 'مطار';
+  static const typeHotelReturn = 'رجوع للفندق';
+  static const typeOther = 'تاني';
+
+  // Attendance
+  static const search = 'دوّر بالاسم';
+  static const absentOnly = 'الغايبين بس';
+  static const everyone = 'الكل';
+  static const present = 'موجود';
+  static const absent = 'غايب';
+  static const excused = 'معتذر';
+  static const notMarked = 'لسه';
+  static const markExcused = 'معتذر';
+  static const tapHint = 'دوس على الاسم لما الشخص يوصل، ودوس تاني لو غلطت';
+  static String excusedCount(int n) => 'معتذر $n';
+  static const noMatch = 'مفيش حد بالاسم ده';
+  static const nobodyAbsent = 'الكل موجود — الحمد لله';
+  static const noPilgrims = 'مفيش معتمرين في الرحلة لسه.';
+  static const close = 'إنهاء التجمع';
+  static String confirmClose(int missing) => missing == 0
+      ? 'الكل موجود. ننهي التجمع؟'
+      : '$missing لسه ماوصلوش وهيتسجلوا غايبين. ننهي التجمع؟';
+  static const closedDone = 'التجمع خلص.';
+  static const closeNeedsInternet = 'إنهاء التجمع محتاج إنترنت. الحضور اللي سجلته محفوظ، جرّب تاني لما النت يرجع.';
+  static const closeFailed = 'مقدرناش ننهي التجمع. حاول تاني.';
+  static const gatheringClosed = 'التجمع ده خلص';
+  static const noPhone = 'مفيش رقم';
+
+  // Group
+  static const groupTitle = 'الفوج';
+  static String pilgrimsCount(int n) => '$n معتمر';
+  static const phone = 'الموبايل';
+  static const emergencyContact = 'رقم الطوارئ';
+  static const passport = 'الجواز';
+
+  // Trip tab
+  static const tripTitle = 'الرحلة';
+  static const milestones = 'محطات الرحلة';
+  static const milestonesHint = 'كل محطة بتوصل إشعار للفوج وبتظهر لأهاليهم';
+  static String confirmMilestone(String label) => 'هنبلّغ الفوج وأهاليهم: «$label». متأكد؟';
+  static const milestoneDone = 'اتسجلت';
+  static const customMilestone = 'محطة تانية';
+  static const customHint = 'اكتب المحطة، مثلاً: وصلنا المزارات';
+  static const send = 'ابعت';
+  static const undoMilestone = 'امسح المحطة';
+  static String confirmUndo(String label) => 'هنمسح «$label» من المحطات. الإشعار اللي اتبعت مش هيترجع. تكمل؟';
+  static const album = 'ألبوم الرحلة';
+  static const addPhotos = 'ضيف صور';
+  static const takePhoto = 'صوّر';
+  static const pickPhotos = 'اختار من الصور';
+  static String uploadingPhotos(int done, int total) => 'جاري رفع الصور $done من $total';
+  static const photosUploaded = 'الصور اترفعت للألبوم.';
+  static const uploadFailed = 'الرفع منجحش. اتأكد من الإنترنت وحاول تاني.';
+  static const broadcast = 'رسالة للفوج';
+  static const broadcastHint = 'اكتب الرسالة اللي هتوصل إشعار لكل الفوج';
+  static const broadcastSend = 'ابعت للفوج';
+  static const broadcastEmpty = 'اكتب الرسالة الأول';
+  static const confirmBroadcast = 'الرسالة هتوصل لكل الفوج. نبعتها؟';
+  static const broadcastSent = 'الرسالة اتبعتت.';
+  static const broadcastFailed = 'الرسالة متبعتتش. حاول تاني.';
+  static const broadcastNeedsInternet = 'إرسال الرسالة محتاج إنترنت. جرّب تاني لما النت يرجع.';
+
+  // Account
+  static const accountTitle = 'حسابي';
+  static const role = 'مشرف';
+}
+
+/// Arabic milestone labels, in the order a trip goes through them.
+abstract final class MilestoneStrings {
+  static const airport = 'في المطار';
+  static const arrivedJeddah = 'وصلنا جدة';
+  static const hotelMakkah = 'وصلنا فندق مكة';
+  static const umrahDone = 'خلصنا العمرة';
+  static const toMadinah = 'في الطريق للمدينة';
+  static const hotelMadinah = 'وصلنا فندق المدينة';
+  static const returnHome = 'راجعين مصر';
 }

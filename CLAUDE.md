@@ -183,6 +183,18 @@ Roles live in **Firebase Auth custom claims** (`role`, plus `bookingId`/`tripId`
 - Memories and the certificate on حسابي are shown as "قريباً" (M9). The family-link share uses `AppLinks.familyPage(booking.familyToken)`.
 - Functions tests: `PORT_OFFSET=60` currently fails `issueAccessCode` with `internal` (Auth emulator "emulation error"); offset 40 passes (47/47). Use 40 when 20 is busy.
 
+## Mobile: supervisor mode (M8)
+
+- Feature folder `apps/mobile/lib/features/supervisor`: `supervisor_providers.dart` (my profile, assigned trips via `watchForSupervisor` = primary OR backup, selected trip, the trip's pilgrims, gatherings, attendance per gathering, milestones, photos — all Firestore streams), `domain/supervisor_logic.dart` (`SupervisorLogic`: trip pick, Arabic name normalising/search/sort, tap cycle, attendance summary, ordering; unit-tested), `data/supervisor_actions.dart` (`SupervisorActions` + photo picker), `presentation/` (gatherings list + new gathering, gathering attendance, الفوج, الرحلة, حسابي, shell). Placeholder screens are gone.
+- Current trip: the one live today, else the next upcoming, else the last ended; the supervisor can switch on حسابي. Rule `leadsTrip` lets an assigned supervisor read their trips, drafts included (needed for the OR query).
+- Offline: Firestore writes are fire-and-forget (`catchError` logs) — the local snapshot updates at once and the write syncs on reconnect; never `await` a write before updating UI. Attendance `markedAt` is `serverTimestamp` (rules require `== request.time`); the repository reads a pending mark with `DateTime.now()`. Tap = present, tap again = remove the doc; معتذر = `excused`. Two supervisors marking different pilgrims never conflict (one doc per pilgrim); the same pilgrim is last-write-wins.
+- `closeGathering` (callable, supervisor of the trip or owner) runs a transaction: pilgrims of the trip without an attendance doc get `absent`; existing marks are kept; `closedAt` is set once (repeat calls are no-ops). Returns `{absent, present, total}`. `broadcastToTrip` (supervisor/owner/sales, ≤ 500 chars) is titled with the supervisor's name. Both need internet (the app says so on `unavailable`/`deadline-exceeded`, 20 s timeout).
+- Milestones: fixed ones use their key as doc id (`airport`, `arrived_jeddah`, …, `return`) so two supervisors write one doc and `onMilestoneCreate` pushes once; custom ones get random ids. `onGatheringCreate` / `onMilestoneCreate` push to topic `trip_{id}` via `sendToTopic`; in the emulator these land in `emulatorPushLog` with a `topic` field. Push times are formatted in Asia/Riyadh (`ar-EG`).
+- Shared bits moved/added: `clockProvider` lives in `core/providers.dart`; `confirmAction` in `core/widgets.dart`; `AlbumGrid` is public; core `TripActivityRules` (gathering/milestone labels, milestone order and ids); strings in `SupervisorModeStrings` / `MilestoneStrings`.
+- Logout caps push cleanup (`PushService.endSession`) at 4 s so it never hangs offline; the token delete stays queued.
+- **Known limits:** supervisors can't read bookings, so pilgrims of a cancelled booking still appear in lists and are marked absent on close. Album upload was checked in widget tests only (the Simulator has no photos/camera).
+- Dev tip: stopping the emulators via a task kill can skip `--export-on-exit` (export fails), losing that session's data; stop them with Ctrl-C in a terminal.
+
 ## Working agreement
 
 - Work one milestone (from `IMPLEMENTATION_PLAN.md`) at a time. At the start, restate the milestone's tasks; at the end, check every acceptance criterion and list anything left.

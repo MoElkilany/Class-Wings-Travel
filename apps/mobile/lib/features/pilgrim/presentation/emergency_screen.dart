@@ -6,7 +6,6 @@ import '../../../core/providers.dart';
 import '../../../core/widgets.dart';
 import '../domain/pilgrim_logic.dart';
 import '../pilgrim_providers.dart';
-import 'home_screen.dart';
 import 'pilgrim_widgets.dart';
 
 /// الطوارئ: call the supervisor (the only red button), the embassy, the

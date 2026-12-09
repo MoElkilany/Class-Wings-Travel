@@ -8,11 +8,10 @@ import '../../../core/widgets.dart';
 import '../../guest/guest_providers.dart';
 import '../../guest/presentation/offers_screen.dart';
 import '../domain/pilgrim_logic.dart';
+import '../../../core/providers.dart';
 import '../pilgrim_providers.dart';
 import 'pilgrim_widgets.dart';
 
-/// Clock for the pilgrim screens; replaced in tests.
-final clockProvider = Provider<DateTime Function()>((_) => DateTime.now);
 
 /// الرئيسية: countdown, next step, emergency, supervisors, offers.
 class PilgrimHomeScreen extends ConsumerWidget {

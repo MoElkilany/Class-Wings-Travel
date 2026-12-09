@@ -255,10 +255,36 @@ class TripActivityRepository {
             .collection(FirestorePaths.gatherings)
             .doc(gatheringId)
             .collection(FirestorePaths.attendance),
-        fromJson: Attendance.fromJson,
+        // A mark made offline has no server time yet: show it as "now".
+        fromJson: (j) => Attendance.fromJson({...j, 'markedAt': j['markedAt'] ?? DateTime.now()}),
         toJson: (a) => a.toJson(),
         idField: 'pilgrimId',
       );
+
+  /// Marks one pilgrim (rules: `markedBy` = the supervisor, server time).
+  /// Not awaited by callers: offline, the future only completes on sync,
+  /// while the local snapshot updates at once.
+  Future<void> mark(
+    String tripId,
+    String gatheringId,
+    String pilgrimId, {
+    required AttendanceStatus status,
+    required String supervisorId,
+  }) =>
+      _trip(tripId)
+          .collection(FirestorePaths.gatherings)
+          .doc(gatheringId)
+          .collection(FirestorePaths.attendance)
+          .doc(pilgrimId)
+          .set({
+            'status': status.name,
+            'markedBy': supervisorId,
+            'markedAt': FieldValue.serverTimestamp(),
+          });
+
+  /// Undo: the pilgrim goes back to "not marked".
+  Future<void> unmark(String tripId, String gatheringId, String pilgrimId) =>
+      attendance(tripId, gatheringId).delete(pilgrimId);
 
   CollectionRepository<Milestone> milestones(String tripId) =>
       CollectionRepository<Milestone>(
